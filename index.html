@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DefizitPal – Kalorien- & Defizit-Tracker</title>
   <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASIS-LAYOUT (DARK MODE + GRÜNER AKZENT, MAX 520PX)
+       ========================================================================== */
     :root {
       --bg: #0f172a;
       --surface: #1e293b;
@@ -44,8 +47,12 @@
       display: flex;
       flex-direction: column;
       background: var(--bg);
+      position: relative;
     }
 
+    /* ==========================================================================
+       2. HEADER & DATUMSNAVIGATION
+       ========================================================================== */
     header {
       padding: 14px 16px;
       background: var(--surface);
@@ -65,6 +72,7 @@
       gap: 8px;
       font-weight: 700;
       font-size: 1.15rem;
+      min-width: 0;
     }
 
     .brand-badge {
@@ -75,12 +83,14 @@
       padding: 2px 7px;
       border-radius: 999px;
       text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
     .date-controls {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
@@ -88,14 +98,22 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 0.95rem;
+      padding: 7px 10px;
+      font-size: 0.92rem;
       cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
+    .icon-btn:hover {
+      border-color: var(--accent);
+    }
+
+    /* ==========================================================================
+       3. HAUPTBEREICH, KARTEN & TABS
+       ========================================================================== */
     main {
       flex: 1;
-      padding: 14px 14px 24px;
+      padding: 14px 14px 28px;
       width: 100%;
     }
 
@@ -128,6 +146,9 @@
       gap: 8px;
     }
 
+    /* ==========================================================================
+       4. TAGESBILANZ, FORTSCHRITT, DEFIZIT-BANNER & MAKROS
+       ========================================================================== */
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -140,6 +161,7 @@
       border-radius: 10px;
       padding: 10px 6px;
       min-width: 0;
+      border: 1px solid rgba(148, 163, 184, 0.08);
     }
 
     .stat-val {
@@ -203,8 +225,12 @@
       background: var(--surface-2);
       padding: 7px 6px;
       border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.08);
     }
 
+    /* ==========================================================================
+       5. FORMULARE & BUTTONS
+       ========================================================================== */
     label {
       display: block;
       font-size: 0.84rem;
@@ -250,15 +276,25 @@
       padding: 11px 14px;
       border: none;
       border-radius: 10px;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       background: var(--accent);
       color: #052e16;
+      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
     }
 
-    .btn:active {
+    .btn:hover:not(:disabled) {
+      background: #34d399;
+    }
+
+    .btn:active:not(:disabled) {
       transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-secondary {
@@ -267,10 +303,18 @@
       border: 1px solid var(--border);
     }
 
+    .btn-secondary:hover:not(:disabled) {
+      background: #32435c;
+    }
+
     .btn-danger {
       background: rgba(239, 68, 68, 0.18);
       color: #fca5a5;
       border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.28);
     }
 
     .btn-sm {
@@ -279,6 +323,9 @@
       font-size: 0.82rem;
     }
 
+    /* ==========================================================================
+       6. UNTER-TABS & LISTEN
+       ========================================================================== */
     .sub-tabs {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -370,6 +417,9 @@
       color: #93c5fd;
     }
 
+    /* ==========================================================================
+       7. PUSH-TO-TALK, STATUS-BOXEN, SCANNER & CHIPS
+       ========================================================================== */
     .ptt-btn {
       width: 100%;
       padding: 16px 14px;
@@ -384,7 +434,7 @@
       -webkit-user-select: none;
       touch-action: none;
       text-align: center;
-      transition: background 0.15s ease, transform 0.1s ease;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
     }
 
     .ptt-btn.recording {
@@ -438,6 +488,7 @@
       overflow: hidden;
       background: #000;
       display: none;
+      margin-bottom: 10px;
     }
 
     #scanner-video {
@@ -462,8 +513,16 @@
       padding: 5px 10px;
       font-size: 0.78rem;
       cursor: pointer;
+      transition: border-color 0.15s ease;
     }
 
+    .chip:hover {
+      border-color: var(--accent);
+    }
+
+    /* ==========================================================================
+       8. BOTTOM NAVIGATION & TOAST-HINWEISLEISTE
+       ========================================================================== */
     nav.bottom-nav {
       position: sticky;
       bottom: 0;
@@ -503,24 +562,59 @@
       font-size: 0.9rem;
       color: var(--text);
     }
+
+    .toast-banner {
+      position: fixed;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%) translateY(16px);
+      max-width: min(480px, calc(100% - 24px));
+      width: fit-content;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      text-align: center;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-banner.warn {
+      border-color: var(--warn);
+      color: #fde68a;
+    }
   </style>
 </head>
 <body>
   <div class="app-shell">
+    <!-- HEADER MIT BRAND & DATUMSNAVIGATION -->
     <header>
       <div class="brand">
         <span>DefizitPal</span>
         <span class="brand-badge">Defizit</span>
       </div>
       <div class="date-controls">
-        <button class="icon-btn" id="prev-day" aria-label="Vorheriger Tag">◀</button>
+        <button type="button" class="icon-btn" id="prev-day" aria-label="Vorheriger Tag">◀</button>
         <input type="date" id="current-date" style="padding:5px 8px; font-size:0.88rem; width:auto;" />
-        <button class="icon-btn" id="next-day" aria-label="Nächster Tag">▶</button>
+        <button type="button" class="icon-btn" id="next-day" aria-label="Nächster Tag">▶</button>
       </div>
     </header>
 
     <main>
-      <!-- TAB 1: TAGEBUCH -->
+      <!-- ====================================================================
+           TAB 1: TAGEBUCH
+           ==================================================================== -->
       <section id="tab-diary" class="tab-panel active">
         <div class="card">
           <div class="card-title">
@@ -565,27 +659,29 @@
         <div class="card">
           <div class="card-title">
             <span>Mahlzeiten heute</span>
-            <button class="btn btn-sm" onclick="switchMainTab('tab-add')">+ Hinzufügen</button>
+            <button type="button" class="btn btn-sm" id="diary-add-cta">+ Hinzufügen</button>
           </div>
           <div class="entry-list" id="diary-list"></div>
         </div>
       </section>
 
-      <!-- TAB 2: HINZUFÜGEN (BARCODE / MANUELL / KI-SPRACHE) -->
+      <!-- ====================================================================
+           TAB 2: SCANNEN / + (BARCODE / KI-SPRACHE / MANUELL)
+           ==================================================================== -->
       <section id="tab-add" class="tab-panel">
         <div class="sub-tabs">
-          <button class="sub-tab-btn active" data-sub="sub-barcode">📷 Barcode</button>
-          <button class="sub-tab-btn" data-sub="sub-ai">🎙️ KI-Sprache</button>
-          <button class="sub-tab-btn" data-sub="sub-manual">✍️ Manuell</button>
+          <button type="button" class="sub-tab-btn active" data-sub="sub-barcode">📷 Barcode</button>
+          <button type="button" class="sub-tab-btn" data-sub="sub-ai">🎙️ KI-Sprache</button>
+          <button type="button" class="sub-tab-btn" data-sub="sub-manual">✍️ Manuell</button>
         </div>
 
-        <!-- SUB 1: BARCODE -->
+        <!-- UNTER-TAB: BARCODE -->
         <div id="sub-barcode" class="sub-panel active">
           <div class="card">
             <div class="card-title">Barcode scannen oder eingeben</div>
             <div style="display:flex; gap:8px; margin-bottom:10px;">
-              <button class="btn btn-secondary" id="start-cam-btn">📷 Kamera starten</button>
-              <button class="btn btn-danger" id="stop-cam-btn" style="display:none;">⏹ Stopp</button>
+              <button type="button" class="btn btn-secondary" id="start-cam-btn">📷 Kamera starten</button>
+              <button type="button" class="btn btn-danger" id="stop-cam-btn" style="display:none;">⏹ Stopp</button>
             </div>
             <div id="scanner-video-wrap">
               <video id="scanner-video" playsinline muted></video>
@@ -597,14 +693,14 @@
             <label for="ean-input">EAN / Barcode-Nummer</label>
             <div style="display:flex; gap:8px;">
               <input type="text" id="ean-input" inputmode="numeric" placeholder="z. B. 4008400404127" />
-              <button class="btn btn-sm" id="ean-search-btn">Suchen</button>
+              <button type="button" class="btn btn-sm" id="ean-search-btn">Suchen</button>
             </div>
 
             <div class="sample-chips">
-              <button class="chip" onclick="lookupBarcode('3017620422003')">Nutella</button>
-              <button class="chip" onclick="lookupBarcode('4000417025005')">Ritter Sport</button>
-              <button class="chip" onclick="lookupBarcode('4008400404127')">Milka</button>
-              <button class="chip" onclick="lookupBarcode('4001686301562')">Haribo</button>
+              <button type="button" class="chip" data-ean="3017620422003">Nutella</button>
+              <button type="button" class="chip" data-ean="4000417025005">Ritter Sport</button>
+              <button type="button" class="chip" data-ean="4008400404127">Milka</button>
+              <button type="button" class="chip" data-ean="4001686301562">Haribo</button>
             </div>
           </div>
 
@@ -622,26 +718,26 @@
               </div>
             </div>
             <div style="display:flex; gap:8px;">
-              <button class="btn" id="ean-add-btn">Ins Tagebuch</button>
-              <button class="btn btn-secondary" id="ean-fav-btn">⭐ Favorit</button>
+              <button type="button" class="btn" id="ean-add-btn">Ins Tagebuch</button>
+              <button type="button" class="btn btn-secondary" id="ean-fav-btn">⭐ Favorit</button>
             </div>
           </div>
         </div>
 
-        <!-- SUB 2: KI-SPRACHE -->
+        <!-- UNTER-TAB: KI-SPRACHE -->
         <div id="sub-ai" class="sub-panel">
           <div class="card">
             <details id="api-key-details">
-              <summary>🔑 Gemini-API-Key (akzeptiert AQ.- & AIza-Keys)</summary>
+              <summary>🔑 Gemini-API-Key (lokal in localStorage)</summary>
               <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
                 <p style="margin:0; font-size:0.8rem; color:var(--muted);">
-                  Der Key wird nur lokal in diesem Browser (<code>localStorage</code>) gespeichert. Ohne Key nutzt die App den verbesserten Offline-Schätzer.
+                  Wird nur lokal in deinem Browser gespeichert. Ohne Key arbeitet die App mit dem Offline-Schätzer (+15–20% Defizit-Puffer).
                 </p>
-                <input type="password" id="gemini-key-input" placeholder="AQ.... oder AIza... einfügen" autocomplete="off" />
-                <div style="display:flex; gap:8px;">
-                  <button class="btn btn-sm" id="save-key-btn">Speichern</button>
-                  <button class="btn btn-secondary btn-sm" id="test-key-btn">Testen</button>
-                  <button class="btn btn-danger btn-sm" id="clear-key-btn">Löschen</button>
+                <input type="password" id="gemini-key-input" placeholder="Gemini API-Key hier einfügen..." autocomplete="off" />
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" id="save-key-btn">Speichern</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="test-key-btn">Testen</button>
+                  <button type="button" class="btn btn-danger btn-sm" id="clear-key-btn">Löschen</button>
                 </div>
                 <div id="key-status" class="status-box">Kein API-Key hinterlegt (Offline-Schätzer aktiv).</div>
               </div>
@@ -658,17 +754,17 @@
               🎙️ Gedrückt halten zum Sprechen
             </button>
             <div id="speech-status" class="status-box" style="margin-top:8px;">
-              Halte den Button gedrückt, sprich deine Mahlzeit ein und lasse zum Stoppen wieder los.
+              Button gedrückt halten, Mahlzeit auf Deutsch (de-DE) einsprechen und zum Stoppen loslassen.
             </div>
 
             <div style="margin-top:10px;">
-              <label for="ai-meal-text">Erkannter oder getippter Text</label>
-              <textarea id="ai-meal-text" rows="3" placeholder="z. B. Zwei gekochte Eier, eine Scheibe Vollkornbrot mit etwas Butter und ein Kaffee"></textarea>
+              <label for="ai-meal-text">Mahlzeitenbeschreibung</label>
+              <textarea id="ai-meal-text" rows="3" placeholder="z. B. Zwei gekochte Eier, eine Scheibe Vollkornbrot mit Butter, Käse und ein Kaffee"></textarea>
             </div>
 
             <div style="display:flex; gap:8px; margin-top:10px;">
-              <button class="btn" id="ai-estimate-btn">✨ Schätzung berechnen</button>
-              <button class="btn btn-secondary btn-sm" id="ai-clear-text-btn">Leeren</button>
+              <button type="button" class="btn" id="ai-estimate-btn">✨ Schätzung berechnen</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="ai-clear-text-btn">Leeren</button>
             </div>
           </div>
 
@@ -678,11 +774,11 @@
               <span id="ai-total-badge" style="color:var(--accent); font-weight:800;">0 kcal</span>
             </div>
             <div id="ai-items-list" style="display:flex; flex-direction:column; gap:8px;"></div>
-            <button class="btn" id="ai-add-selected-btn" style="margin-top:12px;">Ausgewählte ins Tagebuch übernehmen</button>
+            <button type="button" class="btn" id="ai-add-selected-btn" style="margin-top:12px;">Ausgewählte ins Tagebuch übernehmen</button>
           </div>
         </div>
 
-        <!-- SUB 3: MANUELL -->
+        <!-- UNTER-TAB: MANUELL -->
         <div id="sub-manual" class="sub-panel">
           <div class="card">
             <div class="card-title">Produkt / Mahlzeit manuell eintragen</div>
@@ -716,26 +812,30 @@
                 </div>
               </div>
               <div style="display:flex; gap:8px;">
-                <button class="btn" id="man-add-btn">Ins Tagebuch</button>
-                <button class="btn btn-secondary" id="man-fav-btn">⭐ Als Favorit</button>
+                <button type="button" class="btn" id="man-add-btn">Ins Tagebuch</button>
+                <button type="button" class="btn btn-secondary" id="man-fav-btn">⭐ Als Favorit</button>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: FAVORITEN -->
+      <!-- ====================================================================
+           TAB 3: FAVORITEN
+           ==================================================================== -->
       <section id="tab-favs" class="tab-panel">
         <div class="card">
           <div class="card-title">Gespeicherte Favoriten</div>
           <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">
-            Tippe auf <strong>+ Heute</strong>, um häufige Mahlzeiten mit einem Klick ins Tagebuch zu übernehmen.
+            Tippe auf <strong>+ Heute</strong>, um gespeicherte Mahlzeiten sofort zum gewählten Tag hinzuzufügen.
           </p>
           <div class="entry-list" id="fav-list"></div>
         </div>
       </section>
 
-      <!-- TAB 4: BEDARF & BACKUP -->
+      <!-- ====================================================================
+           TAB 4: BEDARF & BACKUP
+           ==================================================================== -->
       <section id="tab-profile" class="tab-panel">
         <div class="card">
           <div class="card-title">Kalorienbedarf & Defizit-Ziel</div>
@@ -750,17 +850,17 @@
               </div>
               <div>
                 <label for="prof-age">Alter (Jahre)</label>
-                <input type="number" id="prof-age" value="31" />
+                <input type="number" id="prof-age" value="31" min="10" max="120" />
               </div>
             </div>
             <div class="form-grid-2">
               <div>
                 <label for="prof-height">Größe (cm)</label>
-                <input type="number" id="prof-height" value="180" />
+                <input type="number" id="prof-height" value="180" min="100" max="250" />
               </div>
               <div>
                 <label for="prof-weight">Gewicht (kg)</label>
-                <input type="number" id="prof-weight" step="0.1" value="85" />
+                <input type="number" id="prof-weight" step="0.1" value="85" min="30" max="350" />
               </div>
             </div>
             <div>
@@ -774,9 +874,9 @@
             </div>
             <div>
               <label for="prof-deficit">Gewünschtes Tagesdefizit (kcal)</label>
-              <input type="number" id="prof-deficit" value="500" step="50" />
+              <input type="number" id="prof-deficit" value="500" step="50" min="0" max="2000" />
             </div>
-            <button class="btn" id="save-profile-btn">Bedarf berechnen & speichern</button>
+            <button type="button" class="btn" id="save-profile-btn">Bedarf berechnen & speichern</button>
             <div id="profile-summary" class="status-box ok">
               Grundumsatz: 1850 kcal · Gesamtumsatz: 2500 kcal · Ziel: 2000 kcal
             </div>
@@ -784,43 +884,51 @@
         </div>
 
         <div class="card">
-          <div class="card-title">Datensicherung (JSON)</div>
+          <div class="card-title">JSON-Backup (Export & Import)</div>
           <p style="font-size:0.8rem; color:var(--muted); margin-top:0;">
-            Alle Daten bleiben automatisch im Browser gespeichert. Hier kannst du zusätzlich ein Backup exportieren oder wiederherstellen.
+            Alle Daten werden automatisch im <code>localStorage</code> gespeichert. Exportiere ein JSON-Backup oder spiele eine Sicherung zurück.
           </p>
           <div style="display:flex; gap:8px;">
-            <button class="btn btn-secondary" id="export-btn">⬇️ Backup exportieren</button>
+            <button type="button" class="btn btn-secondary" id="export-btn">⬇️ Backup exportieren</button>
             <label class="btn btn-secondary" style="margin:0; cursor:pointer;">
               ⬆️ Importieren
-              <input type="file" id="import-file" accept=".json" style="display:none;" />
+              <input type="file" id="import-file" accept=".json,application/json" style="display:none;" />
             </label>
           </div>
         </div>
       </section>
     </main>
 
-    <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="tab-diary">
+    <!-- UNTERE NAVIGATION -->
+    <nav class="bottom-nav" aria-label="Hauptnavigation">
+      <button type="button" class="nav-btn active" data-tab="tab-diary">
         <span class="nav-icon">📊</span>
         <span>Tagebuch</span>
       </button>
-      <button class="nav-btn" data-tab="tab-add">
+      <button type="button" class="nav-btn" data-tab="tab-add">
         <span class="nav-icon">➕</span>
         <span>Scannen / +</span>
       </button>
-      <button class="nav-btn" data-tab="tab-favs">
+      <button type="button" class="nav-btn" data-tab="tab-favs">
         <span class="nav-icon">⭐</span>
         <span>Favoriten</span>
       </button>
-      <button class="nav-btn" data-tab="tab-profile">
+      <button type="button" class="nav-btn" data-tab="tab-profile">
         <span class="nav-icon">⚙️</span>
         <span>Bedarf</span>
       </button>
     </nav>
+
+    <!-- HINWEIS-TOAST -->
+    <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'defizitpal_data_v5';
+    /**
+     * DefizitPal – Eigenständige Single-File-Web-App
+     * Persistiert Profil, Tagebuch, Favoriten und Gemini-API-Key im localStorage.
+     */
+    const STORAGE_KEY = 'defizitpal_data_v1';
     const API_KEY_STORAGE = 'defizitpal_gemini_key';
 
     const DEFAULT_STATE = {
@@ -847,24 +955,48 @@
     let aiEstimatedItems = [];
     let cameraStream = null;
     let scanInterval = null;
+    let toastTimer = null;
 
+    /* ------------------------------------------------------------------------
+       HINWEIS-BANNER
+       ------------------------------------------------------------------------ */
+    function showToast(message, isWarn = false) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = message;
+      el.classList.toggle('warn', Boolean(isWarn));
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2800);
+    }
+
+    /* ------------------------------------------------------------------------
+       STATE & LOCALSTORAGE
+       ------------------------------------------------------------------------ */
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('defizitpal_data_v4') || localStorage.getItem('defizitpal_data_v3');
+        const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
         const parsed = JSON.parse(raw);
         return {
           profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
-          diary: parsed.diary || {},
-          favorites: Array.isArray(parsed.favorites) ? parsed.favorites : DEFAULT_STATE.favorites
+          diary: parsed.diary && typeof parsed.diary === 'object' ? parsed.diary : {},
+          favorites: Array.isArray(parsed.favorites) && parsed.favorites.length
+            ? parsed.favorites
+            : JSON.parse(JSON.stringify(DEFAULT_STATE.favorites))
         };
-      } catch (e) {
+      } catch (_) {
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {
+        showToast('Speicherlimit im Browser erreicht.', true);
+      }
     }
 
     function todayISO() {
@@ -873,29 +1005,45 @@
       return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
     }
 
+    /* ------------------------------------------------------------------------
+       HEADER & DATUMSNAVIGATION
+       ------------------------------------------------------------------------ */
     const dateInput = document.getElementById('current-date');
     dateInput.value = todayISO();
 
     document.getElementById('prev-day').addEventListener('click', () => shiftDate(-1));
     document.getElementById('next-day').addEventListener('click', () => shiftDate(1));
-    dateInput.addEventListener('change', renderDiary);
+    dateInput.addEventListener('change', () => {
+      if (!dateInput.value) dateInput.value = todayISO();
+      renderDiary();
+    });
 
     function shiftDate(days) {
-      const d = new Date(dateInput.value + 'T12:00:00');
+      const base = dateInput.value || todayISO();
+      const d = new Date(base + 'T12:00:00');
       d.setDate(d.getDate() + days);
       dateInput.value = d.toISOString().slice(0, 10);
       renderDiary();
     }
 
+    /* ------------------------------------------------------------------------
+       TAB- & UNTER-TAB-NAVIGATION
+       ------------------------------------------------------------------------ */
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => switchMainTab(btn.dataset.tab));
+    });
+
+    document.getElementById('diary-add-cta').addEventListener('click', () => {
+      switchMainTab('tab-add');
     });
 
     function switchMainTab(tabId) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      document.querySelector(`.nav-btn[data-tab="${tabId}"]`).classList.add('active');
+      const targetPanel = document.getElementById(tabId);
+      const targetBtn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
+      if (targetPanel) targetPanel.classList.add('active');
+      if (targetBtn) targetBtn.classList.add('active');
       if (tabId !== 'tab-add') stopCamera();
       if (tabId === 'tab-diary') renderDiary();
       if (tabId === 'tab-favs') renderFavorites();
@@ -911,6 +1059,9 @@
       });
     });
 
+    /* ------------------------------------------------------------------------
+       BEDARF (MIFFLIN-ST JEOR: BMR, TDEE, ZIEL)
+       ------------------------------------------------------------------------ */
     function initProfileUI() {
       const p = state.profile;
       document.getElementById('prof-sex').value = p.sex;
@@ -925,16 +1076,16 @@
     function updateProfileSummaryText() {
       const p = state.profile;
       document.getElementById('profile-summary').textContent =
-        `Grundumsatz: ${p.bmr} kcal · Gesamtumsatz (TDEE): ${p.tdee} kcal · Tagesziel: ${p.goal} kcal`;
+        `Grundumsatz: ${p.bmr} kcal · Gesamtumsatz (TDEE): ${p.tdee} kcal · Ziel: ${p.goal} kcal`;
     }
 
     document.getElementById('save-profile-btn').addEventListener('click', () => {
       const sex = document.getElementById('prof-sex').value;
-      const age = Number(document.getElementById('prof-age').value) || 30;
-      const height = Number(document.getElementById('prof-height').value) || 175;
-      const weight = Number(document.getElementById('prof-weight').value) || 80;
-      const activity = Number(document.getElementById('prof-activity').value) || 1.375;
-      const deficit = Number(document.getElementById('prof-deficit').value) || 500;
+      const age = Math.max(10, Math.min(120, Number(document.getElementById('prof-age').value) || 31));
+      const height = Math.max(100, Math.min(250, Number(document.getElementById('prof-height').value) || 180));
+      const weight = Math.max(30, Math.min(350, Number(document.getElementById('prof-weight').value) || 85));
+      const activity = Number(document.getElementById('prof-activity').value) || 1.55;
+      const deficit = Math.max(0, Math.min(2000, Number(document.getElementById('prof-deficit').value) || 0));
 
       const bmr = Math.round(
         sex === 'm'
@@ -948,10 +1099,14 @@
       saveState();
       updateProfileSummaryText();
       renderDiary();
+      showToast('Kalorienbedarf & Defizit-Ziel gespeichert.');
     });
 
+    /* ------------------------------------------------------------------------
+       TAGEBUCH-RENDERING & EINTRÄGE
+       ------------------------------------------------------------------------ */
     function renderDiary() {
-      const day = dateInput.value;
+      const day = dateInput.value || todayISO();
       const entries = state.diary[day] || [];
       const p = state.profile;
 
@@ -983,7 +1138,7 @@
       if (actualDeficit >= 0) {
         banner.classList.remove('over');
         document.getElementById('deficit-text').textContent = `Aktuelles Defizit: ${actualDeficit} kcal`;
-        document.getElementById('weekly-loss-text').textContent = `≈ ${weeklyKg} kg/Woche bei diesem Tageswert`;
+        document.getElementById('weekly-loss-text').textContent = `≈ ${weeklyKg} kg/Woche (grobe Schätzung)`;
         document.getElementById('deficit-emoji').textContent = '🔥';
       } else {
         banner.classList.add('over');
@@ -1012,14 +1167,14 @@
               <div class="entry-name">${escapeHtml(item.name)} ${badge}</div>
               <div class="entry-meta">${Math.round(item.kcal)} kcal · P ${Math.round(item.p || 0)}g · KH ${Math.round(item.c || 0)}g · F ${Math.round(item.f || 0)}g</div>
             </div>
-            <button class="btn btn-danger btn-sm" onclick="deleteDiaryEntry(${idx})" aria-label="Löschen">✕</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteDiaryEntry(${idx})" aria-label="Eintrag löschen">✕</button>
           </div>
         `;
       }).join('');
     }
 
     function addDiaryEntry(entry) {
-      const day = dateInput.value;
+      const day = dateInput.value || todayISO();
       if (!state.diary[day]) state.diary[day] = [];
       state.diary[day].push(entry);
       saveState();
@@ -1027,13 +1182,17 @@
     }
 
     window.deleteDiaryEntry = function(idx) {
-      const day = dateInput.value;
+      const day = dateInput.value || todayISO();
       if (!state.diary[day]) return;
       state.diary[day].splice(idx, 1);
       saveState();
       renderDiary();
+      showToast('Eintrag entfernt.');
     };
 
+    /* ------------------------------------------------------------------------
+       FAVORITEN
+       ------------------------------------------------------------------------ */
     function addFavorite(item) {
       state.favorites.unshift({
         name: item.name,
@@ -1044,7 +1203,7 @@
         source: 'fav'
       });
       saveState();
-      alert('Als Favorit gespeichert!');
+      showToast('Als Favorit gespeichert.');
     }
 
     function renderFavorites() {
@@ -1060,8 +1219,8 @@
             <div class="entry-meta">${fav.kcal} kcal · P ${fav.p}g · KH ${fav.c}g · F ${fav.f}g</div>
           </div>
           <div style="display:flex; gap:6px;">
-            <button class="btn btn-sm" onclick="useFavorite(${idx})">+ Heute</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteFavorite(${idx})">✕</button>
+            <button type="button" class="btn btn-sm" onclick="useFavorite(${idx})">+ Heute</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteFavorite(${idx})" aria-label="Favorit löschen">✕</button>
           </div>
         </div>
       `).join('');
@@ -1072,20 +1231,25 @@
       if (!fav) return;
       addDiaryEntry({ ...fav });
       switchMainTab('tab-diary');
+      showToast(`„${fav.name}“ ins Tagebuch übernommen.`);
     };
 
     window.deleteFavorite = function(idx) {
       state.favorites.splice(idx, 1);
       saveState();
       renderFavorites();
+      showToast('Favorit gelöscht.');
     };
 
+    /* ------------------------------------------------------------------------
+       MANUELLER EINTRAG
+       ------------------------------------------------------------------------ */
     document.getElementById('man-add-btn').addEventListener('click', () => {
       const name = document.getElementById('man-name').value.trim();
       const kcal = Number(document.getElementById('man-kcal').value);
       const grams = document.getElementById('man-grams').value.trim();
       if (!name || isNaN(kcal) || kcal <= 0) {
-        alert('Bitte Name und Kalorien eingeben.');
+        showToast('Bitte gültigen Namen und Kalorien (> 0) angeben.', true);
         return;
       }
       const fullName = grams ? `${name} (${grams}g)` : name;
@@ -1100,18 +1264,23 @@
       document.getElementById('man-name').value = '';
       document.getElementById('man-kcal').value = '';
       document.getElementById('man-grams').value = '';
+      document.getElementById('man-p').value = '0';
+      document.getElementById('man-c').value = '0';
+      document.getElementById('man-f').value = '0';
       switchMainTab('tab-diary');
+      showToast(`„${fullName}“ hinzugefügt.`);
     });
 
     document.getElementById('man-fav-btn').addEventListener('click', () => {
       const name = document.getElementById('man-name').value.trim();
       const kcal = Number(document.getElementById('man-kcal').value);
+      const grams = document.getElementById('man-grams').value.trim();
       if (!name || isNaN(kcal) || kcal <= 0) {
-        alert('Bitte Name und Kalorien eingeben.');
+        showToast('Bitte Namen und Kalorien (> 0) für den Favoriten angeben.', true);
         return;
       }
       addFavorite({
-        name,
+        name: grams ? `${name} (${grams}g)` : name,
         kcal,
         p: Number(document.getElementById('man-p').value) || 0,
         c: Number(document.getElementById('man-c').value) || 0,
@@ -1119,9 +1288,20 @@
       });
     });
 
+    /* ------------------------------------------------------------------------
+       BARCODE-SCANNER & OPEN FOOD FACTS
+       ------------------------------------------------------------------------ */
+    document.querySelectorAll('.chip[data-ean]').forEach(chip => {
+      chip.addEventListener('click', () => lookupBarcode(chip.dataset.ean));
+    });
+
     document.getElementById('ean-search-btn').addEventListener('click', () => {
       const code = document.getElementById('ean-input').value.trim();
-      if (code) lookupBarcode(code);
+      if (!code) {
+        showToast('Bitte eine EAN-/Barcode-Nummer eingeben.', true);
+        return;
+      }
+      lookupBarcode(code);
     });
 
     window.lookupBarcode = async function(code) {
@@ -1132,6 +1312,7 @@
 
       try {
         const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (data.status !== 1 || !data.product) {
           status.className = 'status-box err';
@@ -1156,9 +1337,9 @@
         document.getElementById('ean-result-card').style.display = 'block';
         status.className = 'status-box ok';
         status.textContent = `Produkt geladen: ${currentProduct.name}`;
-      } catch (err) {
+      } catch (_) {
         status.className = 'status-box err';
-        status.textContent = 'Fehler beim Abrufen der Produktdaten (Internetverbindung prüfen).';
+        status.textContent = 'Fehler beim Abrufen von Open Food Facts (Netzwerk prüfen).';
       }
     };
 
@@ -1184,6 +1365,7 @@
         source: 'ean'
       });
       switchMainTab('tab-diary');
+      showToast(`${currentProduct.name} (${g}g) ins Tagebuch eingetragen.`);
     });
 
     document.getElementById('ean-fav-btn').addEventListener('click', () => {
@@ -1201,9 +1383,9 @@
 
     document.getElementById('start-cam-btn').addEventListener('click', async () => {
       const status = document.getElementById('cam-status');
-      if (!('BarcodeDetector' in window)) {
+      if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) {
         status.className = 'status-box err';
-        status.textContent = 'Live-BarcodeDetector wird von diesem Browser nicht unterstützt – bitte Nummer direkt eintippen.';
+        status.textContent = 'Kamera-BarcodeDetector wird hier nicht unterstützt – bitte EAN-Nummer manuell eingeben oder Chip wählen.';
         return;
       }
       try {
@@ -1215,7 +1397,7 @@
         document.getElementById('start-cam-btn').style.display = 'none';
         document.getElementById('stop-cam-btn').style.display = 'inline-flex';
         status.className = 'status-box ok';
-        status.textContent = 'Kamera aktiv – halte einen Barcode ins Bild...';
+        status.textContent = 'Kamera aktiv – Barcode vor die Linse halten...';
 
         const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
         scanInterval = setInterval(async () => {
@@ -1228,17 +1410,19 @@
             }
           } catch (_) {}
         }, 450);
-      } catch (e) {
+      } catch (_) {
         status.className = 'status-box err';
-        status.textContent = 'Kamerazugriff verweigert oder nur über HTTPS verfügbar.';
+        status.textContent = 'Kamerazugriff nicht freigegeben oder nicht verfügbar.';
       }
     });
 
     document.getElementById('stop-cam-btn').addEventListener('click', stopCamera);
 
     function stopCamera() {
-      if (scanInterval) clearInterval(scanInterval);
-      scanInterval = null;
+      if (scanInterval) {
+        clearInterval(scanInterval);
+        scanInterval = null;
+      }
       if (cameraStream) {
         cameraStream.getTracks().forEach(t => t.stop());
         cameraStream = null;
@@ -1248,6 +1432,9 @@
       document.getElementById('stop-cam-btn').style.display = 'none';
     }
 
+    /* ------------------------------------------------------------------------
+       GEMINI-API-KEY MANAGER (gemini-3.8-flash / gemini-2.5-flash)
+       ------------------------------------------------------------------------ */
     const keyInput = document.getElementById('gemini-key-input');
     const keyStatus = document.getElementById('key-status');
 
@@ -1256,7 +1443,7 @@
       keyInput.value = saved;
       if (saved) {
         keyStatus.className = 'status-box ok';
-        keyStatus.textContent = `API-Key gespeichert (${saved.slice(0, 6)}...${saved.slice(-4)}). Echte KI-Schätzung aktiv.`;
+        keyStatus.textContent = `API-Key gespeichert (${saved.slice(0, 5)}...${saved.slice(-4)}). Gemini-Schätzung aktiv.`;
       } else {
         keyStatus.className = 'status-box';
         keyStatus.textContent = 'Kein API-Key hinterlegt (Offline-Schätzer aktiv).';
@@ -1265,38 +1452,40 @@
 
     document.getElementById('save-key-btn').addEventListener('click', () => {
       const val = keyInput.value.trim();
-      if (!val || val.length < 15) {
+      if (!val || val.length < 12) {
         keyStatus.className = 'status-box err';
-        keyStatus.textContent = 'Bitte einen gültigen API-Key (mind. 15 Zeichen, ohne Leerzeichen) einfügen.';
+        keyStatus.textContent = 'Bitte einen gültigen API-Key ohne Leerzeichen eingeben.';
         return;
       }
       localStorage.setItem(API_KEY_STORAGE, val);
       initApiKeyUI();
+      showToast('Gemini-API-Key lokal gespeichert.');
     });
 
     document.getElementById('clear-key-btn').addEventListener('click', () => {
       localStorage.removeItem(API_KEY_STORAGE);
       keyInput.value = '';
       initApiKeyUI();
+      showToast('API-Key gelöscht.');
     });
 
     document.getElementById('test-key-btn').addEventListener('click', async () => {
       const val = keyInput.value.trim() || localStorage.getItem(API_KEY_STORAGE) || '';
       if (!val) {
         keyStatus.className = 'status-box err';
-        keyStatus.textContent = 'Bitte zuerst einen API-Key einfügen.';
+        keyStatus.textContent = 'Bitte zuerst einen API-Key eingeben.';
         return;
       }
       keyStatus.className = 'status-box';
-      keyStatus.textContent = 'Verbindung zu Gemini API wird geprüft...';
+      keyStatus.textContent = 'Teste Verbindung zu Gemini-Modellen...';
 
       try {
         const result = await callGeminiAPI(val, 'Antworte nur mit OK.');
         keyStatus.className = 'status-box ok';
-        keyStatus.textContent = `Verbindung erfolgreich! Modell: ${result.model}`;
+        keyStatus.textContent = `Verbindung erfolgreich (${result.model}).`;
       } catch (err) {
         keyStatus.className = 'status-box err';
-        keyStatus.textContent = `Fehler beim Testen: ${err.message}`;
+        keyStatus.textContent = `Test fehlgeschlagen: ${err.message}`;
       }
     });
 
@@ -1308,9 +1497,7 @@
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const body = {
           contents: [{ parts: [{ text: promptText }] }],
-          generationConfig: {
-            temperature: 0.2
-          }
+          generationConfig: { temperature: 0.2 }
         };
         if (jsonMode) {
           body.generationConfig.responseMimeType = 'application/json';
@@ -1323,20 +1510,20 @@
         });
 
         const data = await res.json().catch(() => ({}));
-        if (res.ok && data.candidates && data.candidates[0]?.content?.parts?.[0]?.text) {
-          return {
-            model,
-            text: data.candidates[0].content.parts[0].text
-          };
+        const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (res.ok && candidateText) {
+          return { model, text: candidateText };
         }
 
-        const msg = data?.error?.message || `HTTP ${res.status}`;
-        lastError = `${msg} (HTTP ${res.status})`;
+        lastError = `${data?.error?.message || `HTTP ${res.status}`} (HTTP ${res.status})`;
         if (res.status === 400 || res.status === 403) break;
       }
       throw new Error(lastError);
     }
 
+    /* ------------------------------------------------------------------------
+       PUSH-TO-TALK SPRACHERKENNUNG (POINTER-EVENTS + WEB SPEECH API DE-DE)
+       ------------------------------------------------------------------------ */
     const pttBtn = document.getElementById('ptt-btn');
     const speechStatus = document.getElementById('speech-status');
     const mealTextarea = document.getElementById('ai-meal-text');
@@ -1364,7 +1551,7 @@
       recognition.onerror = (event) => {
         if (event.error !== 'aborted' && event.error !== 'no-speech') {
           speechStatus.className = 'status-box err';
-          speechStatus.textContent = `Spracherkennung-Hinweis (${event.error}). Du kannst den Text jederzeit direkt eintippen.`;
+          speechStatus.textContent = `Spracherkennung (${event.error}) – du kannst den Text auch direkt eintippen.`;
         }
       };
 
@@ -1375,7 +1562,7 @@
           pttBtn.classList.remove('recording');
           pttBtn.textContent = '🎙️ Gedrückt halten zum Sprechen';
           speechStatus.className = 'status-box ok';
-          speechStatus.textContent = 'Aufnahme beendet. Prüfe den Text und tippe auf „Schätzung berechnen“.';
+          speechStatus.textContent = 'Aufnahme beendet. Text prüfen und „Schätzung berechnen“ tippen.';
         }
       };
     }
@@ -1384,16 +1571,19 @@
       e.preventDefault();
       if (!SpeechRecognition) {
         speechStatus.className = 'status-box err';
-        speechStatus.textContent = 'Dieser Browser unterstützt keine Web-Spracherkennung – bitte Text unten eintippen.';
+        speechStatus.textContent = 'Web Speech API wird in diesem Browser nicht unterstützt – bitte Text eintippen.';
         return;
       }
       if (isHolding) return;
       isHolding = true;
       baseTextBeforeSpeech = mealTextarea.value.trim();
+      try {
+        pttBtn.setPointerCapture(e.pointerId);
+      } catch (_) {}
       pttBtn.classList.add('recording');
       pttBtn.textContent = '🔴 Aufnahme läuft... (Loslassen zum Stoppen)';
       speechStatus.className = 'status-box';
-      speechStatus.textContent = 'Ich höre zu...';
+      speechStatus.textContent = 'Sprich jetzt deine Mahlzeit ein...';
       try {
         recognition.start();
       } catch (_) {}
@@ -1413,7 +1603,6 @@
     pttBtn.addEventListener('pointerdown', startPTT);
     pttBtn.addEventListener('pointerup', stopPTT);
     pttBtn.addEventListener('pointercancel', stopPTT);
-    pttBtn.addEventListener('pointerleave', stopPTT);
     pttBtn.addEventListener('contextmenu', e => e.preventDefault());
 
     document.getElementById('ai-clear-text-btn').addEventListener('click', () => {
@@ -1421,10 +1610,13 @@
       document.getElementById('ai-results-card').style.display = 'none';
     });
 
+    /* ------------------------------------------------------------------------
+       SCHÄTZUNG MIT +15–20% DEFIZIT-PUFFER (GEMINI + OFFLINE-SCHÄTZER)
+       ------------------------------------------------------------------------ */
     document.getElementById('ai-estimate-btn').addEventListener('click', async () => {
       const text = mealTextarea.value.trim();
       if (!text) {
-        alert('Bitte sprich oder schreibe zuerst, was du gegessen hast.');
+        showToast('Bitte zuerst eine Mahlzeit beschreiben oder einsprechen.', true);
         return;
       }
 
@@ -1436,38 +1628,42 @@
 
       try {
         if (apiKey) {
-          const prompt = `Du bist ein präziser Ernährungs-Tracker für jemanden im Kaloriendefizit.
-Analysiere diese Beschreibung einer Mahlzeit exakt:
+          const prompt = `Du bist ein präziser Ernährungs-Assistent für ein Kaloriendefizit.
+Analysiere diese Mahlzeit:
 "${text}"
 
 Regeln:
-1. Erkenne NUR die tatsächlich genannten Lebensmittel und Zubereitungsarten (z. B. "zwei gekochte Eier" = 2 gekochte Eier, NICHT Rührei; kein Öl hinzuerfinden, wenn nichts gebraten wurde).
-2. Rechne bei ungenauen Mengen oder selbstgekochten Gerichten einen konservativen Sicherheitsaufschlag von ca. +15% ein, damit der Nutzer sicher im Defizit bleibt, und erkläre das kurz in "note".
-3. Gib ausschließlich ein gültiges JSON-Array zurück, ohne Markdown-Codeblock, in genau diesem Format:
+1. Unterscheide sauber zwischen gekochten Eiern, Rührei und Spiegelei (kein Rührei erfinden, wenn gekochte Eier genannt werden; kein zusätzliches Bratfett erfinden, wenn nichts gebraten wurde).
+2. Kalkuliere einen konservativen Sicherheitsaufschlag von +15% bis +20% auf Kalorien/Portionen für das Defizit und erwähne den Puffer kurz in "note".
+3. Gib ausschließlich ein JSON-Array ohne Markdown zurück:
 [
-  { "name": "2 gekochte Eier (Größe M)", "kcal": 175, "p": 13, "c": 1, "f": 12, "note": "inkl. +15% Puffer" }
+  { "name": "2 gekochte Eier (Größe M)", "kcal": 180, "p": 13, "c": 1, "f": 12, "note": "inkl. ~18% Defizit-Puffer" }
 ]`;
 
           const res = await callGeminiAPI(apiKey, prompt, true);
           const cleaned = res.text.replace(/```json|```/gi, '').trim();
           const parsed = JSON.parse(cleaned);
-          if (!Array.isArray(parsed) || !parsed.length) throw new Error('Leere KI-Antwort');
+          if (!Array.isArray(parsed) || !parsed.length) throw new Error('Leere Antwort');
           aiEstimatedItems = parsed.map(item => ({
             selected: true,
             name: String(item.name || 'Mahlzeit'),
-            kcal: Math.round(Number(item.kcal) || 0),
-            p: Math.round(Number(item.p) || 0),
-            c: Math.round(Number(item.c) || 0),
-            f: Math.round(Number(item.f) || 0),
-            note: String(item.note || 'KI-Schätzung mit Puffer')
+            kcal: Math.max(0, Math.round(Number(item.kcal) || 0)),
+            p: Math.max(0, Math.round(Number(item.p) || 0)),
+            c: Math.max(0, Math.round(Number(item.c) || 0)),
+            f: Math.max(0, Math.round(Number(item.f) || 0)),
+            note: String(item.note || 'KI-Schätzung inkl. Defizit-Puffer')
           }));
+          speechStatus.className = 'status-box ok';
+          speechStatus.textContent = `Geschätzt mit ${res.model} (inkl. Defizit-Puffer).`;
         } else {
           aiEstimatedItems = offlineEstimateMeal(text);
+          speechStatus.className = 'status-box ok';
+          speechStatus.textContent = 'Offline-Schätzer angewendet (inkl. +15–20% Defizit-Puffer).';
         }
         renderAiResults();
       } catch (err) {
         speechStatus.className = 'status-box err';
-        speechStatus.textContent = `KI-API-Fehler (${err.message}) – nutze stattdessen den lokalen Schätzer.`;
+        speechStatus.textContent = `Gemini-Fehler (${err.message}) – Fallback auf Offline-Schätzer.`;
         aiEstimatedItems = offlineEstimateMeal(text);
         renderAiResults();
       } finally {
@@ -1479,12 +1675,12 @@ Regeln:
     function offlineEstimateMeal(rawText) {
       const lower = rawText.toLowerCase();
       const numMap = {
-        'ein': 1, 'eine': 1, 'einen': 1, 'einem': 1,
-        'zwei': 2, 'drei': 3, 'vier': 4, 'fünf': 5, 'sechs': 6
+        'ein': 1, 'eine': 1, 'einen': 1, 'einem': 1, 'einer': 1,
+        'zwei': 2, 'drei': 3, 'vier': 4, 'fünf': 5, 'sechs': 6, 'sieben': 7, 'acht': 8
       };
 
       function extractCount(keywordRegex, defaultCount = 1) {
-        const m = lower.match(new RegExp(`(\d+|ein|eine|einen|zwei|drei|vier|fünf|sechs)\s+(?:[a-zäöüß]+\s+){0,2}${keywordRegex}`));
+        const m = lower.match(new RegExp(`(\\d+|ein|eine|einen|einem|einer|zwei|drei|vier|fünf|sechs|sieben|acht)\\s+(?:[a-zäöüß]+\\s+){0,2}${keywordRegex}`));
         if (!m) return defaultCount;
         const token = m[1];
         return numMap[token] || Number(token) || defaultCount;
@@ -1493,83 +1689,84 @@ Regeln:
       const items = [];
 
       if (/gekochte[sn]?\s+ei|eier?\s+gekocht/.test(lower)) {
-        const c = extractCount('(?:gekochte[sn]?\s+)?ei(?:er)?', 1);
+        const c = extractCount('(?:gekochte[sn]?\\s+)?ei(?:er)?', 1);
         items.push({
           selected: true,
           name: `${c} gekochte(s) Ei(er)`,
-          kcal: Math.round(c * 88),
+          kcal: Math.round(c * 76 * 1.18),
           p: Math.round(c * 6.5),
           c: Math.round(c * 0.6),
-          f: Math.round(c * 6),
-          note: 'Offline-Schätzung inkl. ~15% Puffer'
+          f: Math.round(c * 5.3 * 1.15),
+          note: 'Gekocht · Offline inkl. ~18% Defizit-Puffer'
         });
       } else if (/rührei/.test(lower)) {
         const c = extractCount('rührei', 2);
         items.push({
           selected: true,
           name: `Rührei (${c} Eier + Bratfett)`,
-          kcal: Math.round(c * 115),
+          kcal: Math.round(c * 100 * 1.18),
           p: Math.round(c * 6.5),
           c: 1,
-          f: Math.round(c * 9),
-          note: 'Offline-Schätzung inkl. Bratfett-Puffer'
+          f: Math.round(c * 8 * 1.15),
+          note: 'Rührei · Offline inkl. ~18% Defizit-Puffer'
         });
       } else if (/spiegelei/.test(lower)) {
         const c = extractCount('spiegelei(?:er)?', 1);
         items.push({
           selected: true,
           name: `${c} Spiegelei(er) mit Bratfett`,
-          kcal: Math.round(c * 110),
+          kcal: Math.round(c * 95 * 1.18),
           p: Math.round(c * 6.5),
           c: 1,
-          f: Math.round(c * 8.5),
-          note: 'Offline-Schätzung inkl. Bratfett-Puffer'
+          f: Math.round(c * 7.5 * 1.15),
+          note: 'Spiegelei · Offline inkl. ~18% Defizit-Puffer'
         });
-      } else if (/ ei | eier /.test(lower)) {
+      } else if (/\bei(?:er)?\b/.test(lower)) {
         const c = extractCount('ei(?:er)?', 1);
         items.push({
           selected: true,
           name: `${c} Ei(er)`,
-          kcal: Math.round(c * 90),
+          kcal: Math.round(c * 76 * 1.18),
           p: Math.round(c * 6.5),
           c: 1,
-          f: Math.round(c * 6.5),
-          note: 'Offline-Schätzung inkl. Puffer'
+          f: Math.round(c * 5.5 * 1.15),
+          note: 'Offline inkl. ~18% Defizit-Puffer'
         });
       }
 
       const rules = [
-        { re: /vollkorntoast|toastbrot|toast/, name: 'Vollkorntoast / Toast (1 Scheibe)', kcal: 115, p: 4, c: 20, f: 1.5, countRe: '(?:scheiben?\s+)?(?:vollkorntoast|toastbrot|toast)' },
-        { re: /vollkornbrot|graubrot|sauerteigbrot|brot/, name: 'Brot (1 Scheibe, ca. 60g)', kcal: 165, p: 5, c: 30, f: 1.5, countRe: '(?:scheiben?\s+)?(?:vollkornbrot|graubrot|sauerteigbrot|brot)' },
-        { re: /brötchen|semmel/, name: 'Brötchen / Semmel', kcal: 195, p: 6, c: 37, f: 1.5, countRe: '(?:brötchen|semmel[n]?)' },
-        { re: /butter/, name: 'Butter (Portion ca. 12g)', kcal: 100, p: 0, c: 0, f: 11, countRe: 'butter' },
-        { re: /käse|gouda|emmentaler/, name: 'Käse (1 Scheibe, ca. 30g)', kcal: 120, p: 8, c: 0, f: 9.5, countRe: '(?:scheiben?\s+)?(?:käse|gouda|emmentaler)' },
-        { re: /nudeln|pasta|spaghetti/, name: 'Gekochte Nudeln (Portion)', kcal: 390, p: 13, c: 74, f: 3, countRe: '(?:teller\s+)?(?:nudeln|pasta|spaghetti)' },
-        { re: /reis/, name: 'Gekochter Reis (Portion)', kcal: 330, p: 6, c: 72, f: 1, countRe: '(?:teller\s+)?reis' },
-        { re: /gulasch/, name: 'Gulasch (Portion inkl. Sauce)', kcal: 460, p: 36, c: 12, f: 28, countRe: 'gulasch' },
-        { re: /hähnchen|hühnchen|putenbrust/, name: 'Hähnchenbrust (ca. 180g)', kcal: 240, p: 42, c: 0, f: 7, countRe: '(?:hähnchen|hühnchen|putenbrust)' },
-        { re: /lachs/, name: 'Lachsfilet (ca. 150g)', kcal: 340, p: 30, c: 0, f: 24, countRe: 'lachs' },
-        { re: /kartoffel/, name: 'Kartoffeln (Portion ca. 250g)', kcal: 210, p: 5, c: 42, f: 0.5, countRe: 'kartoffel[n]?' },
-        { re: /banane/, name: 'Banane', kcal: 125, p: 1.5, c: 28, f: 0.4, countRe: 'banane[n]?' },
-        { re: /apfel|äpfel/, name: 'Apfel', kcal: 95, p: 0.5, c: 21, f: 0.3, countRe: '(?:apfel|äpfel)' },
-        { re: /skyr|magerquark|quark/, name: 'Skyr / Magerquark (250g)', kcal: 185, p: 28, c: 10, f: 1, countRe: '(?:skyr|magerquark|quark)' },
-        { re: /schokolade/, name: 'Schokolade (Stück / Rippe, ca. 25g)', kcal: 155, p: 2, c: 14, f: 9.5, countRe: '(?:stück(?:e)?\s+)?schokolade' },
-        { re: /kaffee.*milch|cappuccino|latte/, name: 'Kaffee mit Milch / Cappuccino', kcal: 75, p: 3.5, c: 5, f: 3.5, countRe: '(?:tassen?\s+)?(?:kaffee|cappuccino|latte)' },
-        { re: /kaffee|espresso/, name: 'Kaffee schwarz', kcal: 5, p: 0, c: 0, f: 0, countRe: '(?:tassen?\s+)?(?:kaffee|espresso)' }
+        { re: /vollkorntoast|toastbrot|\btoast\b/, name: 'Vollkorntoast / Toast (1 Scheibe)', kcal: 112, p: 4, c: 20, f: 1.5, countRe: '(?:scheiben?\\s+)?(?:vollkorntoast|toastbrot|toast)' },
+        { re: /vollkornbrot|graubrot|sauerteigbrot|\bbrot\b/, name: 'Brot (1 Scheibe, ca. 60g)', kcal: 140, p: 5, c: 26, f: 1.5, countRe: '(?:scheiben?\\s+)?(?:vollkornbrot|graubrot|sauerteigbrot|brot)' },
+        { re: /brötchen|semmel/, name: 'Brötchen / Semmel', kcal: 165, p: 6, c: 31, f: 1.5, countRe: '(?:brötchen|semmel[n]?)' },
+        { re: /\bbutter\b/, name: 'Butter (Portion ca. 12g)', kcal: 85, p: 0, c: 0, f: 9.5, countRe: 'butter' },
+        { re: /\bkäse\b|gouda|emmentaler/, name: 'Käse (1 Scheibe, ca. 30g)', kcal: 102, p: 8, c: 0, f: 8, countRe: '(?:scheiben?\\s+)?(?:käse|gouda|emmentaler)' },
+        { re: /nudeln|pasta|spaghetti/, name: 'Gekochte Nudeln (Portion)', kcal: 330, p: 11, c: 63, f: 2.5, countRe: '(?:teller\\s+)?(?:nudeln|pasta|spaghetti)' },
+        { re: /\breis\b/, name: 'Gekochter Reis (Portion)', kcal: 280, p: 5, c: 61, f: 1, countRe: '(?:teller\\s+)?reis' },
+        { re: /gulasch/, name: 'Gulasch (Portion inkl. Sauce)', kcal: 390, p: 32, c: 10, f: 24, countRe: 'gulasch' },
+        { re: /hähnchen|hühnchen|putenbrust/, name: 'Hähnchenbrust (ca. 180g)', kcal: 205, p: 38, c: 0, f: 5.5, countRe: '(?:hähnchen|hühnchen|putenbrust)' },
+        { re: /lachs/, name: 'Lachsfilet (ca. 150g)', kcal: 290, p: 27, c: 0, f: 20, countRe: 'lachs' },
+        { re: /kartoffel/, name: 'Kartoffeln (Portion ca. 250g)', kcal: 180, p: 4.5, c: 36, f: 0.5, countRe: 'kartoffel[n]?' },
+        { re: /banane/, name: 'Banane', kcal: 105, p: 1.3, c: 24, f: 0.4, countRe: 'banane[n]?' },
+        { re: /\bapfel\b|äpfel/, name: 'Apfel', kcal: 80, p: 0.5, c: 18, f: 0.3, countRe: '(?:apfel|äpfel)' },
+        { re: /skyr|magerquark|\bquark\b/, name: 'Skyr / Magerquark (250g)', kcal: 160, p: 26, c: 9, f: 0.8, countRe: '(?:skyr|magerquark|quark)' },
+        { re: /schokolade/, name: 'Schokolade (Stück / Rippe, ca. 25g)', kcal: 132, p: 2, c: 12, f: 8, countRe: '(?:stück(?:e)?\\s+)?schokolade' },
+        { re: /kaffee.*milch|cappuccino|latte/, name: 'Kaffee mit Milch / Cappuccino', kcal: 64, p: 3, c: 4.5, f: 3, countRe: '(?:tassen?\\s+)?(?:kaffee|cappuccino|latte)' },
+        { re: /\bkaffee\b|espresso/, name: 'Kaffee schwarz', kcal: 5, p: 0, c: 0, f: 0, countRe: '(?:tassen?\\s+)?(?:kaffee|espresso)' }
       ];
 
       rules.forEach(r => {
         if (r.re.test(lower)) {
           if (r.name === 'Kaffee schwarz' && /kaffee.*milch|cappuccino|latte/.test(lower)) return;
           const cnt = extractCount(r.countRe, 1);
+          const bufferedKcal = r.kcal === 5 ? 5 : Math.round(r.kcal * cnt * 1.18);
           items.push({
             selected: true,
             name: cnt > 1 ? `${cnt}x ${r.name}` : r.name,
-            kcal: Math.round(r.kcal * cnt),
+            kcal: bufferedKcal,
             p: Math.round(r.p * cnt),
             c: Math.round(r.c * cnt),
             f: Math.round(r.f * cnt),
-            note: 'Offline-Schätzung inkl. ~15% Defizit-Puffer'
+            note: r.kcal === 5 ? 'Kaum Kalorien' : 'Offline inkl. ~18% Defizit-Puffer'
           });
         }
       });
@@ -1578,11 +1775,11 @@ Regeln:
         items.push({
           selected: true,
           name: `Mahlzeit: ${rawText.slice(0, 45)}`,
-          kcal: 550,
-          p: 25,
-          c: 50,
-          f: 22,
-          note: 'Pauschale Offline-Schätzung (für genaue Zerlegung Gemini-Key hinterlegen)'
+          kcal: Math.round(480 * 1.18),
+          p: 24,
+          c: 45,
+          f: 18,
+          note: 'Pauschale Offline-Schätzung inkl. ~18% Puffer'
         });
       }
 
@@ -1601,7 +1798,7 @@ Regeln:
               <input type="checkbox" ${item.selected ? 'checked' : ''} onchange="toggleAiItem(${idx}, this.checked)" style="width:18px; height:18px;" />
               <span>${escapeHtml(item.name)}</span>
             </label>
-            <input type="number" value="${item.kcal}" onchange="updateAiKcal(${idx}, this.value)" style="width:88px; padding:6px 8px; text-align:right; font-weight:700;" />
+            <input type="number" value="${item.kcal}" min="0" onchange="updateAiKcal(${idx}, this.value)" aria-label="Kalorien anpassen" style="width:88px; padding:6px 8px; text-align:right; font-weight:700;" />
           </div>
           <div style="font-size:0.76rem; color:var(--muted);">
             P ${item.p}g · KH ${item.c}g · F ${item.f}g · ${escapeHtml(item.note)}
@@ -1632,7 +1829,7 @@ Regeln:
     document.getElementById('ai-add-selected-btn').addEventListener('click', () => {
       const chosen = aiEstimatedItems.filter(i => i.selected);
       if (!chosen.length) {
-        alert('Bitte mindestens einen Posten auswählen.');
+        showToast('Bitte mindestens einen Bestandteil aktivieren.', true);
         return;
       }
       chosen.forEach(item => {
@@ -1646,40 +1843,62 @@ Regeln:
         });
       });
       mealTextarea.value = '';
+      aiEstimatedItems = [];
       document.getElementById('ai-results-card').style.display = 'none';
       switchMainTab('tab-diary');
+      showToast(`${chosen.length} Eintrag/Einträge ins Tagebuch übernommen.`);
     });
 
+    /* ------------------------------------------------------------------------
+       JSON-BACKUP EXPORT & IMPORT
+       ------------------------------------------------------------------------ */
     document.getElementById('export-btn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `defizitpal-backup-${todayISO()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `defizitpal-backup-${todayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON-Backup heruntergeladen.');
+      } catch (_) {
+        showToast('Export fehlgeschlagen.', true);
+      }
     });
 
     document.getElementById('import-file').addEventListener('change', (e) => {
-      const file = e.target.files[0];
+      const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const imported = JSON.parse(reader.result);
-          if (!imported.profile || !imported.diary) throw new Error('Ungültiges Format');
-          state = imported;
+          if (!imported || typeof imported !== 'object' || !imported.profile || !imported.diary) {
+            throw new Error('Ungültige Backup-Struktur');
+          }
+          state = {
+            profile: { ...DEFAULT_STATE.profile, ...imported.profile },
+            diary: imported.diary,
+            favorites: Array.isArray(imported.favorites) ? imported.favorites : DEFAULT_STATE.favorites
+          };
           saveState();
           initProfileUI();
           renderDiary();
-          alert('Backup erfolgreich wiederhergestellt!');
-        } catch (err) {
-          alert('Fehler beim Importieren der Datei.');
+          renderFavorites();
+          showToast('JSON-Backup erfolgreich importiert.');
+        } catch (_) {
+          showToast('Ungültige oder beschädigte JSON-Datei.', true);
+        } finally {
+          e.target.value = '';
         }
       };
       reader.readAsText(file);
     });
 
+    /* ------------------------------------------------------------------------
+       HILFSFUNKTIONEN & INITIALISIERUNG
+       ------------------------------------------------------------------------ */
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, '&amp;')
@@ -1691,6 +1910,7 @@ Regeln:
     initProfileUI();
     initApiKeyUI();
     renderDiary();
+    renderFavorites();
   </script>
 </body>
 </html>
