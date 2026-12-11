@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DefizitPal – Kalorien- &amp; Defizit-Tracker</title>
+  <style>
+    /* =====================================================================
+       1. GRUNDLAGEN & MOBILE-FIRST LAYOUT (OHNE EXTERNE CDNS)
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: #0b1120;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-app: #111827;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      padding-bottom: 92px;
+      border-left: 1px solid #1f2937;
+      border-right: 1px solid #1f2937;
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      width: 100%;
+      background-color: rgba(17, 24, 39, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #1f2937;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: var(--green-soft);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Main Content & Views */
+    .main-content {
+      padding: 14px 16px;
+      width: 100%;
+    }
+
+    .view {
+      display: none;
+      width: 100%;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      width: 100%;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+      color: var(--text);
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 12px 0;
+    }
+
+    /* Form Controls (16px prevents iOS Safari auto-zoom) */
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      max-width: 100%;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--text);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 86px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+
+    /* Responsive Safe Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      font-size: 16px;
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      max-width: 100%;
+      transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.08s ease;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 14px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-green {
+      width: 100%;
+      padding: 12px 14px;
+      background-color: var(--green);
+      color: #052e16;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .btn-green:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .btn-secondary {
+      padding: 10px 12px;
+      background-color: #334155;
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: #475569;
+    }
+
+    .btn-danger-soft {
+      padding: 10px 12px;
+      background-color: var(--red-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .btn-recording {
+      background-color: var(--red) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.28);
+      animation: pulseRec 1.2s infinite;
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.82; }
+    }
+
+    /* Chip Pills */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      padding: 7px 10px;
+      border-radius: 10px;
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Date Navigation Bar */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 8px;
+      margin-bottom: 14px;
+    }
+
+    .date-nav-btn {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 8px;
+      border-radius: 10px;
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .date-center {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .date-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .date-picker-inline {
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      font-size: 12px !important;
+      color: var(--muted) !important;
+      text-align: center;
+      width: auto !important;
+      cursor: pointer;
+    }
+
+    /* Ring & Hero Stats */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 128px minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-wrap svg {
+      width: 128px;
+      height: 128px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .ring-val {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .ring-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 5px;
+      font-size: 13px;
+    }
+
+    .stat-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .stat-row span:first-child {
+      color: var(--muted);
+    }
+
+    .stat-row strong {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Deficit Banner */
+    .deficit-box {
+      border-radius: 12px;
+      padding: 12px;
+      background-color: var(--green-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .deficit-box.surplus {
+      background-color: var(--red-soft);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .deficit-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #6ee7b7;
+      margin: 0;
+    }
+
+    .deficit-box.surplus .deficit-title {
+      color: #fca5a5;
+    }
+
+    .deficit-sub {
+      font-size: 12px;
+      color: #a7f3d0;
+      margin: 2px 0 0 0;
+    }
+
+    .deficit-box.surplus .deficit-sub {
+      color: #fecaca;
+    }
+
+    .deficit-num {
+      font-size: 16px;
+      font-weight: 800;
+      color: #34d399;
+      white-space: nowrap;
+    }
+
+    .deficit-box.surplus .deficit-num {
+      color: #f87171;
+    }
+
+    /* Macro Progress Bars */
+    .macro-card {
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+
+    .macro-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .macro-val {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 5px;
+      background-color: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Diary & Favorite Entries */
+    .entry-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #334155;
+    }
+
+    .entry-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .entry-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .entry-name {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 3px 0;
+      word-break: break-word;
+    }
+
+    .entry-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .src-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .src-ean { background: rgba(99, 102, 241, 0.25); color: #a5b4fc; }
+    .src-ai  { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; }
+    .src-man { background: rgba(245, 158, 11, 0.25); color: #fcd34d; }
+
+    .entry-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .entry-kcal {
+      font-size: 14px;
+      font-weight: 800;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    .btn-del {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background-color: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Sub-Tabs in Add View */
+    .subtabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      background-color: #0f172a;
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .subtab-btn {
+      padding: 9px 4px;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .subtab-btn.active {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .subpanel {
+      display: none;
+    }
+
+    .subpanel.active {
+      display: block;
+    }
+
+    /* Camera Box */
+    .camera-box {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: #000000;
+      margin-bottom: 12px;
+      display: none;
+      position: relative;
+    }
+
+    .camera-box video {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .camera-guide {
+      position: absolute;
+      inset: 22% 14%;
+      border: 2px dashed rgba(16, 185, 129, 0.85);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    /* Barcode Result Header with optional Product Image */
+    .bc-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .bc-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      object-fit: cover;
+      background-color: #0f172a;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    /* Collapsible Gemini API Key Details */
+    details.api-accordion {
+      background-color: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    details.api-accordion summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      list-style: none;
+    }
+
+    details.api-accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .status-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-ai {
+      background-color: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .status-local {
+      background-color: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    /* AI Result Items */
+    .ai-item {
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .ai-item-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .ai-item-top input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      accent-color: var(--green);
+    }
+
+    .ai-item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ai-item-kcal-wrap {
+      width: 86px;
+      flex-shrink: 0;
+    }
+
+    .ai-item-kcal-wrap input {
+      padding: 6px 8px;
+      text-align: right;
+      font-weight: 700;
+    }
+
+    /* Checkbox Row */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .check-row span {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    /* Helper Notice */
+    .helper-notice {
+      font-size: 12px;
+      color: #fcd34d;
+      background-color: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    /* Fixed Bottom Navigation (4 Equal Columns) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 500px;
+      z-index: 30;
+      background-color: rgba(17, 24, 39, 0.98);
+      border-top: 1px solid #1f2937;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 8px 4px;
+    }
+
+    .nav-item {
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 2px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .nav-item .nav-ico {
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .nav-item.active {
+      color: #818cf8;
+      font-weight: 700;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      background-color: #10b981;
+      color: #052e16;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      max-width: 90%;
+      text-align: center;
+      display: none;
+    }
+
+    .toast.error {
+      background-color: #ef4444;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app">
+    <!-- STICKY TOP HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">DP</div>
+        <div style="min-width:0;">
+          <h1 class="brand-title">DefizitPal</h1>
+          <p class="brand-sub" id="header-goal-text">Tagesziel: 2.271 kcal</p>
+        </div>
+      </div>
+      <span class="badge-pill" id="header-deficit-badge">-500 kcal/Tag</span>
+    </header>
+
+    <main class="main-content">
+
+      <!-- ===============================================================
+           TAB 1: TAGEBUCH (DIARY & DEFICIT PROGRESS)
+           =============================================================== -->
+      <section id="view-diary" class="view active">
+        <!-- Datums-Auswahl -->
+        <div class="date-bar">
+          <button type="button" class="date-nav-btn" id="btn-prev-day" title="Gestern / Vorheriger Tag">&lt;</button>
+          <div class="date-center">
+            <span class="date-label" id="current-date-label">Heute</span>
+            <input type="date" id="date-picker" class="date-picker-inline" aria-label="Datum auswählen" />
+          </div>
+          <button type="button" class="date-nav-btn" id="btn-today-day" title="Zu Heute springen">Heute</button>
+          <button type="button" class="date-nav-btn" id="btn-next-day" title="Morgen / Nächster Tag">&gt;</button>
+        </div>
+
+        <!-- Kalorien-Fortschrittsring & Defizit-Bilanz -->
+        <div class="card">
+          <div class="hero-grid">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#0f172a" stroke-width="11" />
+                <circle id="ring-progress" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="11"
+                  stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+              </svg>
+              <div class="ring-center">
+                <span class="ring-val" id="ring-remaining">2.271</span>
+                <span class="ring-lbl" id="ring-sublabel">Verbleibend</span>
+              </div>
+            </div>
+
+            <div class="stat-list">
+              <div class="stat-row">
+                <span>Tagesziel</span>
+                <strong id="stat-target">2.271 kcal</strong>
+              </div>
+              <div class="stat-row">
+                <span>Gegessen</span>
+                <strong id="stat-eaten" style="color:#818cf8;">0 kcal</strong>
+              </div>
+              <div class="stat-row">
+                <span>Gesamtbedarf</span>
+                <strong id="stat-tdee">2.771 kcal</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Echtes Tagesdefizit vs. TDEE -->
+          <div class="deficit-box" id="deficit-box">
+            <div>
+              <p class="deficit-title" id="deficit-box-title">Echtes Tagesdefizit (vs. TDEE)</p>
+              <p class="deficit-sub" id="deficit-box-sub">Wochen-Prognose: ~0,50 kg Abnahme</p>
+            </div>
+            <div class="deficit-num" id="stat-active-deficit">-2.771 kcal</div>
+          </div>
+
+          <!-- Makro-Balken -->
+          <div class="grid-3">
+            <div class="macro-card">
+              <div class="macro-top"><span>Protein</span><span id="macro-p-pct">0%</span></div>
+              <div class="macro-val" id="macro-p-val" style="color:#f43f5e;">0 g</div>
+              <div class="bar-track"><div class="bar-fill" id="bar-p" style="width:0%; background:#f43f5e;"></div></div>
+            </div>
+            <div class="macro-card">
+              <div class="macro-top"><span>Kohlenh.</span><span id="macro-c-pct">0%</span></div>
+              <div class="macro-val" id="macro-c-val" style="color:#f59e0b;">0 g</div>
+              <div class="bar-track"><div class="bar-fill" id="bar-c" style="width:0%; background:#f59e0b;"></div></div>
+            </div>
+            <div class="macro-card">
+              <div class="macro-top"><span>Fett</span><span id="macro-f-pct">0%</span></div>
+              <div class="macro-val" id="macro-f-val" style="color:#38bdf8;">0 g</div>
+              <div class="bar-track"><div class="bar-fill" id="bar-f" style="width:0%; background:#38bdf8;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tageseinträge -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h2 class="card-title" style="margin:0;">Mahlzeiten-Log</h2>
+            <button type="button" class="chip" id="btn-jump-add" style="margin:0;">+ Eintragen</button>
+          </div>
+          <div id="diary-entries-list"></div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           TAB 2: SCANNEN / + (BARCODE / KI-SPRACHE / MANUELL)
+           =============================================================== -->
+      <section id="view-add" class="view">
+        <div class="subtabs">
+          <button type="button" class="subtab-btn active" data-subtab="barcode">📷 Barcode</button>
+          <button type="button" class="subtab-btn" data-subtab="voice">🎙️ KI-Sprache</button>
+          <button type="button" class="subtab-btn" data-subtab="manual">✏️ Manuell</button>
+        </div>
+
+        <!-- SUB-TAB 1: BARCODE -->
+        <div id="subpanel-barcode" class="subpanel active">
+          <div class="card">
+            <h2 class="card-title">Barcode scannen oder eingeben</h2>
+            <p class="card-desc">Scannt EAN-Codes per Kamera oder sucht live in der Open Food Facts Datenbank.</p>
+
+            <div style="margin-bottom:12px;">
+              <button type="button" class="btn-secondary" id="btn-toggle-cam" style="width:100%;">
+                📷 Kamera-Scanner starten
+              </button>
+            </div>
+
+            <div class="camera-box" id="camera-box">
+              <video id="camera-video" playsinline muted></video>
+              <div class="camera-guide"></div>
+            </div>
+
+            <div class="helper-notice" id="camera-notice">
+              Kamera oder nativer BarcodeDetector wird in diesem Browser nicht unterstützt. Gib die EAN-Nummer einfach unten ein oder nutze die Schnelltest-Produkte.
+            </div>
+
+            <div class="form-group">
+              <label for="ean-input">EAN-Barcode Nummer</label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="ean-input" inputmode="numeric" placeholder="z. B. 3017620422003" />
+                <button type="button" class="btn-primary" id="btn-search-ean" style="width:auto; padding:0 16px; flex-shrink:0;">Suchen</button>
+              </div>
+            </div>
+
+            <label>Schnelltest-Produkte:</label>
+            <div class="chip-row" style="margin-bottom:0;">
+              <button type="button" class="chip ean-sample" data-ean="4001724819806">Haferflocken</button>
+              <button type="button" class="chip ean-sample" data-ean="3017620422003">Nutella</button>
+              <button type="button" class="chip ean-sample" data-ean="4311501493021">Magerquark</button>
+            </div>
+          </div>
+
+          <!-- Barcode Produkt-Ergebnis -->
+          <div class="card" id="barcode-result-card" style="display:none; border-color:#6366f1;">
+            <div class="bc-header">
+              <img id="bc-img" class="bc-thumb" alt="Produktbild" style="display:none;" />
+              <div style="min-width:0; flex:1;">
+                <p style="font-size:11px; font-weight:700; color:#818cf8; text-transform:uppercase; margin:0 0 2px 0;" id="bc-brand">Marke</p>
+                <h3 class="card-title" id="bc-name" style="margin:0 0 2px 0;">Produktname</h3>
+                <p class="card-desc" id="bc-per100" style="margin:0;">Pro 100g: 0 kcal</p>
+              </div>
+            </div>
+
+            <div class="grid-2 form-group">
+              <div>
+                <label for="bc-grams">Menge (Gramm)</label>
+                <input type="number" id="bc-grams" min="1" max="5000" value="100" />
+              </div>
+              <div>
+                <label for="bc-meal">Mahlzeit</label>
+                <select id="bc-meal">
+                  <option value="Frühstück">Frühstück</option>
+                  <option value="Mittag">Mittag</option>
+                  <option value="Abendessen">Abendessen</option>
+                  <option value="Snack">Snack</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2" style="background:#0f172a; padding:10px 12px; border-radius:12px; margin-bottom:12px; font-size:13px;">
+              <div>Kalorien: <strong id="bc-calc-kcal" style="color:#10b981;">0 kcal</strong></div>
+              <div>Protein: <strong id="bc-calc-p">0 g</strong></div>
+              <div>Kohlenhydr.: <strong id="bc-calc-c">0 g</strong></div>
+              <div>Fett: <strong id="bc-calc-f">0 g</strong></div>
+            </div>
+
+            <div class="grid-2">
+              <button type="button" class="btn-green" id="btn-add-barcode">+ Ins Tagebuch</button>
+              <button type="button" class="btn-secondary" id="btn-fav-barcode">⭐ Als Favorit</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 2: KI-SPRACHE -->
+        <div id="subpanel-voice" class="subpanel">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
+              <h2 class="card-title" style="margin:0;">KI-Sprachschätzer</h2>
+              <span class="badge-pill">+15–20% Defizit-Puffer</span>
+            </div>
+            <p class="card-desc">
+              Halte den Mikrofon-Button gedrückt, sprich deine Mahlzeit ein und lasse sie großzügig mit Sicherheitspuffer schätzen.
+            </p>
+
+            <!-- Aufklappbarer Gemini-API-Key Bereich -->
+            <details class="api-accordion" id="gemini-accordion">
+              <summary>
+                <span>🔑 Gemini-API-Key (für echte KI-Schätzung)</span>
+                <span id="ai-mode-badge" class="status-tag status-local">Lokal aktiv</span>
+              </summary>
+              <div style="margin-top:10px; padding-top:10px; border-top:1px solid #1e293b;">
+                <label for="gemini-api-key-input" style="font-size:12px; color:#94a3b8;">
+                  Kostenloser Key von Google AI Studio (wird nur lokal im Browser gespeichert):
+                </label>
+                <input
+                  type="password"
+                  id="gemini-api-key-input"
+                  autocomplete="off"
+                  placeholder="AIzaSy..."
+                />
+                <div class="grid-3" style="margin-top:8px;">
+                  <button type="button" class="btn-secondary" id="btn-save-api-key" style="font-size:13px; padding:8px;">💾 Speichern</button>
+                  <button type="button" class="btn-secondary" id="btn-test-api-key" style="font-size:13px; padding:8px;">🧪 Testen</button>
+                  <button type="button" class="btn-danger-soft" id="btn-clear-api-key" style="font-size:13px; padding:8px;">🗑️ Löschen</button>
+                </div>
+                <p id="api-key-feedback" style="font-size:12px; color:#94a3b8; margin:8px 0 0 0;">
+                  Ohne API-Key wird der integrierte deutsche Regel-Parser (+15% Puffer) verwendet.
+                </p>
+              </div>
+            </details>
+
+            <!-- Push-to-Talk Button -->
+            <div class="form-group">
+              <button
+                type="button"
+                class="btn-primary"
+                id="btn-mic-toggle"
+                style="touch-action:none; user-select:none; -webkit-user-select:none;"
+              >
+                🎙️ Gedrückt halten zum Sprechen
+              </button>
+            </div>
+
+            <div class="form-group">
+              <label for="voice-text">Mahlzeit beschreiben (gesprochen oder getippt)</label>
+              <textarea id="voice-text" placeholder="z. B. Zwei gekochte Eier, eine Scheibe Vollkornbrot mit etwas Butter und ein Kaffee..."></textarea>
+            </div>
+
+            <label>Schnell-Beispiele:</label>
+            <div class="chip-row">
+              <button type="button" class="chip voice-sample" data-text="Zwei gekochte Eier und eine Scheibe Vollkornbrot mit etwas Butter">2 gekochte Eier &amp; Brot</button>
+              <button type="button" class="chip voice-sample" data-text="Hähnchenbrust mit Reis und Gemüse, normale Portion">Hähnchen mit Reis</button>
+              <button type="button" class="chip voice-sample" data-text="Ein Teller Spaghetti Bolognese und ein Cappuccino">Spaghetti &amp; Cappuccino</button>
+            </div>
+
+            <div class="grid-2" style="align-items:end;">
+              <div>
+                <label for="voice-meal">Mahlzeit</label>
+                <select id="voice-meal">
+                  <option value="Frühstück">Frühstück</option>
+                  <option value="Mittag" selected>Mittag</option>
+                  <option value="Abendessen">Abendessen</option>
+                  <option value="Snack">Snack</option>
+                </select>
+              </div>
+              <button type="button" class="btn-green" id="btn-estimate-ai">✨ Schätzung berechnen</button>
+            </div>
+          </div>
+
+          <!-- KI Ergebnisliste -->
+          <div class="card" id="ai-results-card" style="display:none; border-color:#10b981;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <div>
+                <h3 class="card-title" style="margin:0;">Erkannte Posten</h3>
+                <p class="card-desc" id="ai-source-caption" style="margin:0;">Inkl. Defizit-Puffer (kcal anpassbar)</p>
+              </div>
+              <strong id="ai-total-kcal" style="font-size:16px; color:#10b981;">0 kcal</strong>
+            </div>
+
+            <div id="ai-items-container"></div>
+
+            <button type="button" class="btn-green" id="btn-add-ai-items">+ Ausgewählte ins Tagebuch übernehmen</button>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 3: MANUELL -->
+        <div id="subpanel-manual" class="subpanel">
+          <div class="card">
+            <h2 class="card-title">Manueller Eintrag</h2>
+            <p class="card-desc">Eigene Mahlzeiten, Snacks oder Rezepte direkt eintragen.</p>
+
+            <div class="form-group">
+              <label for="man-name">Name des Lebensmittels / Gerichts *</label>
+              <input type="text" id="man-name" placeholder="z. B. 250g Skyr mit Beeren" />
+            </div>
+
+            <div class="grid-2 form-group">
+              <div>
+                <label for="man-meal">Mahlzeit</label>
+                <select id="man-meal">
+                  <option value="Frühstück">Frühstück</option>
+                  <option value="Mittag">Mittag</option>
+                  <option value="Abendessen">Abendessen</option>
+                  <option value="Snack">Snack</option>
+                </select>
+              </div>
+              <div>
+                <label for="man-kcal">Kalorien (kcal) *</label>
+                <input type="number" id="man-kcal" min="0" step="1" placeholder="z. B. 240" />
+              </div>
+            </div>
+
+            <div class="grid-3 form-group">
+              <div>
+                <label for="man-p">Protein (g)</label>
+                <input type="number" id="man-p" min="0" step="0.1" placeholder="0" />
+              </div>
+              <div>
+                <label for="man-c">Kohlenh. (g)</label>
+                <input type="number" id="man-c" min="0" step="0.1" placeholder="0" />
+              </div>
+              <div>
+                <label for="man-f">Fett (g)</label>
+                <input type="number" id="man-f" min="0" step="0.1" placeholder="0" />
+              </div>
+            </div>
+
+            <label class="check-row">
+              <input type="checkbox" id="man-save-fav" />
+              <span>Zusätzlich als Favorit speichern</span>
+            </label>
+
+            <button type="button" class="btn-primary" id="btn-save-manual">Ins Tagebuch speichern</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           TAB 3: FAVORITEN
+           =============================================================== -->
+      <section id="view-favorites" class="view">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+            <div>
+              <h2 class="card-title" style="margin:0;">Meine Favoriten</h2>
+              <p class="card-desc" style="margin:0;">Mit 1 Klick ins ausgewählte Tagebuch übernehmen</p>
+            </div>
+            <select id="fav-meal-select" style="width:auto; padding:6px 10px; font-size:14px;">
+              <option value="Frühstück">Frühstück</option>
+              <option value="Mittag">Mittag</option>
+              <option value="Abendessen">Abendessen</option>
+              <option value="Snack" selected>Snack</option>
+            </select>
+          </div>
+
+          <div id="favorites-container"></div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           TAB 4: BEDARF (KALORIENRECHNER & JSON BACKUP)
+           =============================================================== -->
+      <section id="view-profile" class="view">
+        <div class="card">
+          <h2 class="card-title">Kalorienbedarf &amp; Defizit-Rechner</h2>
+          <p class="card-desc">Berechnung nach Mifflin-St Jeor Formel.</p>
+
+          <div class="grid-2 form-group">
+            <div>
+              <label for="prof-gender">Geschlecht</label>
+              <select id="prof-gender">
+                <option value="male">Männlich</option>
+                <option value="female">Weiblich</option>
+              </select>
+            </div>
+            <div>
+              <label for="prof-age">Alter (Jahre)</label>
+              <input type="number" id="prof-age" min="14" max="100" value="30" />
+            </div>
+          </div>
+
+          <div class="grid-2 form-group">
+            <div>
+              <label for="prof-height">Größe (cm)</label>
+              <input type="number" id="prof-height" min="120" max="230" value="178" />
+            </div>
+            <div>
+              <label for="prof-weight">Gewicht (kg)</label>
+              <input type="number" id="prof-weight" min="35" max="300" step="0.1" value="82" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="prof-activity">Aktivitätslevel</label>
+            <select id="prof-activity">
+              <option value="1.2">1.2 – Büro / Wenig Bewegung</option>
+              <option value="1.375">1.375 – Leicht aktiv (1–2x Sport/Woche)</option>
+              <option value="1.55" selected>1.55 – Moderat aktiv (3–4x Sport/Woche)</option>
+              <option value="1.725">1.725 – Sehr aktiv (5–6x Sport/Woche)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="prof-deficit">Wunsch-Defizit (kcal / Tag)</label>
+            <div class="chip-row" style="margin-bottom:8px;">
+              <button type="button" class="chip def-pill" data-def="300">300 kcal</button>
+              <button type="button" class="chip def-pill" data-def="500">500 kcal</button>
+              <button type="button" class="chip def-pill" data-def="700">700 kcal</button>
+            </div>
+            <input type="number" id="prof-deficit" min="0" max="1500" step="50" value="500" />
+          </div>
+
+          <div style="background:#0f172a; border:1px solid #334155; border-radius:12px; padding:12px; margin-bottom:14px;">
+            <div class="stat-row">
+              <span>Grundumsatz (BMR)</span>
+              <strong id="calc-bmr">1.788 kcal</strong>
+            </div>
+            <div class="stat-row">
+              <span>Gesamtumsatz (TDEE)</span>
+              <strong id="calc-tdee">2.771 kcal</strong>
+            </div>
+            <div class="stat-row">
+              <span style="color:#818cf8; font-weight:700;">Tagesziel (TDEE − Defizit)</span>
+              <strong id="calc-target" style="color:#10b981; font-size:15px;">2.271 kcal</strong>
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary" id="btn-save-profile">Profil &amp; Tagesziel speichern</button>
+        </div>
+
+        <!-- JSON Export / Import Backup -->
+        <div class="card">
+          <h2 class="card-title">Datensicherung (JSON Backup)</h2>
+          <p class="card-desc">Alle Daten bleiben lokal gespeichert. Exportiere oder importiere hier dein komplettes Backup.</p>
+          <div class="grid-2">
+            <button type="button" class="btn-secondary" id="btn-export-json">⬇️ Backup Export</button>
+            <button type="button" class="btn-secondary" id="btn-import-trigger">⬆️ Backup Import</button>
+            <input type="file" id="import-json-file" accept=".json" style="display:none;" />
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FIXED BOTTOM NAVIGATION -->
+    <nav class="bottom-nav" aria-label="Hauptnavigation">
+      <button type="button" class="nav-item active" data-tab="diary">
+        <span class="nav-ico">📓</span>
+        <span>Tagebuch</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="add">
+        <span class="nav-ico">➕</span>
+        <span>Scannen / +</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="favorites">
+        <span class="nav-ico">⭐</span>
+        <span>Favoriten</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="profile">
+        <span class="nav-ico">⚙️</span>
+        <span>Bedarf</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. STORAGE KEYS, DEFAULTS & HILFSFUNKTIONEN
+      // =====================================================================
+      const KEYS = {
+        PROFILE: 'defizitpal_profile_v3',
+        LOGS: 'defizitpal_logs_v3',
+        FAVS: 'defizitpal_favs_v3',
+        GEMINI_KEY: 'defizitpal_gemini_key_v3',
+      };
+
+      const DEFAULT_PROFILE = {
+        gender: 'male',
+        age: 30,
+        height: 178,
+        weight: 82,
+        activity: 1.55,
+        deficit: 500,
+      };
+
+      const STARTER_FAVORITES = [
+        { id: 'fav-1', name: 'Kaffee schwarz (große Tasse)', kcal: 5, protein: 0.3, carbs: 0.5, fat: 0 },
+        { id: 'fav-2', name: 'Whey Protein Shake (30g in Wasser)', kcal: 120, protein: 24, carbs: 2, fat: 1.5 },
+        { id: 'fav-3', name: '2 gekochte Eier (Größe M)', kcal: 155, protein: 12.6, carbs: 1.1, fat: 11 },
+      ];
+
+      // Offline-Fallback für die Schnelltest-Barcodes
+      const SAMPLE_PRODUCTS = {
+        '4001724819806': {
+          name: 'Kölln Echte Kernige Haferflocken',
+          brand: 'Peter Kölln',
+          image: '',
+          kcal100: 370,
+          protein100: 13.5,
+          carbs100: 58.7,
+          fat100: 7.0,
+        },
+        '3017620422003': {
+          name: 'Nutella Nuss-Nugat-Creme',
+          brand: 'Ferrero',
+          image: '',
+          kcal100: 539,
+          protein100: 6.3,
+          carbs100: 57.5,
+          fat100: 30.9,
+        },
+        '4311501493021': {
+          name: 'Speisequark Magerstufe',
+          brand: 'Gut & Günstig',
+          image: '',
+          kcal100: 67,
+          protein100: 12.0,
+          carbs100: 4.1,
+          fat100: 0.2,
+        },
+      };
+
+      function loadStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw === null) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed !== null ? parsed : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          showToast('Lokales Speichern fehlgeschlagen.', true);
+        }
+      }
+
+      function getTodayStr() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function addDaysStr(dateStr, delta) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + delta);
+        const ny = dt.getFullYear();
+        const nm = String(dt.getMonth() + 1).padStart(2, '0');
+        const nd = String(dt.getDate()).padStart(2, '0');
+        return `${ny}-${nm}-${nd}`;
+      }
+
+      function formatDisplayDate(dateStr) {
+        const today = getTodayStr();
+        if (dateStr === today) return 'Heute';
+        if (dateStr === addDaysStr(today, -1)) return 'Gestern';
+        if (dateStr === addDaysStr(today, 1)) return 'Morgen';
+        const [y, m, d] = dateStr.split('-');
+        return `${d}.${m}.${y}`;
+      }
+
+      function fmtNum(n) {
+        return Math.round(Number(n) || 0).toLocaleString('de-DE');
+      }
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      const state = {
+        profile: loadStorage(KEYS.PROFILE, DEFAULT_PROFILE),
+        logs: loadStorage(KEYS.LOGS, {}),
+        favorites: loadStorage(KEYS.FAVS, STARTER_FAVORITES),
+        geminiApiKey: loadStorage(KEYS.GEMINI_KEY, ''),
+        selectedDate: getTodayStr(),
+        currentProduct: null,
+        aiItems: [],
+        camStream: null,
+        camTimer: null,
+        recognition: null,
+        isRecording: false,
+      };
+
+      // =====================================================================
+      // 2. TOAST FEEDBACK
+      // =====================================================================
+      let toastTimer = null;
+      function showToast(msg, isError = false) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = isError ? 'toast error' : 'toast';
+        el.style.display = 'block';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.style.display = 'none';
+        }, 2800);
+      }
+
+      // =====================================================================
+      // 3. KALORIENBEDARF (MIFFLIN-ST JEOR)
+      // =====================================================================
+      function getCalorieTargets(prof) {
+        const w = Number(prof.weight) || 82;
+        const h = Number(prof.height) || 178;
+        const a = Number(prof.age) || 30;
+        const act = Number(prof.activity) || 1.55;
+        const def = Math.max(0, Number(prof.deficit) || 0);
+
+        let bmr = 10 * w + 6.25 * h - 5 * a + (prof.gender === 'male' ? 5 : -161);
+        bmr = Math.round(bmr);
+        const tdee = Math.round(bmr * act);
+        const target = Math.max(1200, tdee - def);
+
+        const proteinGoal = Math.round(w * 1.8);
+        const fatGoal = Math.round((target * 0.25) / 9);
+        const carbsGoal = Math.max(50, Math.round((target - proteinGoal * 4 - fatGoal * 9) / 4));
+
+        return { bmr, tdee, target, deficit: def, proteinGoal, carbsGoal, fatGoal };
+      }
+
+      // =====================================================================
+      // 4. NAVIGATION (TABS & SUBTABS)
+      // =====================================================================
+      function switchTab(tabName) {
+        stopCamera();
+        stopSpeech();
+
+        document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+        const viewEl = document.getElementById(`view-${tabName}`);
+        if (viewEl) viewEl.classList.add('active');
+
+        document.querySelectorAll('.nav-item').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+
+        if (tabName === 'diary') renderDiary();
+        if (tabName === 'favorites') renderFavorites();
+        if (tabName === 'profile') fillProfileForm();
+      }
+
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btn-jump-add').addEventListener('click', () => switchTab('add'));
+
+      document.querySelectorAll('.subtab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopCamera();
+          stopSpeech();
+          const sub = btn.dataset.subtab;
+          document.querySelectorAll('.subtab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.subpanel').forEach((p) => p.classList.remove('active'));
+          document.getElementById(`subpanel-${sub}`).classList.add('active');
+        });
+      });
+
+      // =====================================================================
+      // 5. TAB 1: TAGEBUCH
+      // =====================================================================
+      function renderDiary() {
+        const targets = getCalorieTargets(state.profile);
+
+        document.getElementById('header-goal-text').textContent = `Tagesziel: ${fmtNum(targets.target)} kcal`;
+        document.getElementById('header-deficit-badge').textContent = `-${fmtNum(targets.deficit)} kcal/Tag`;
+        document.getElementById('current-date-label').textContent = formatDisplayDate(state.selectedDate);
+        document.getElementById('date-picker').value = state.selectedDate;
+
+        const entries = state.logs[state.selectedDate] || [];
+        let eaten = 0;
+        let sumP = 0;
+        let sumC = 0;
+        let sumF = 0;
+
+        entries.forEach((item) => {
+          eaten += Number(item.kcal) || 0;
+          sumP += Number(item.protein) || 0;
+          sumC += Number(item.carbs) || 0;
+          sumF += Number(item.fat) || 0;
+        });
+
+        document.getElementById('stat-target').textContent = `${fmtNum(targets.target)} kcal`;
+        document.getElementById('stat-eaten').textContent = `${fmtNum(eaten)} kcal`;
+        document.getElementById('stat-tdee').textContent = `${fmtNum(targets.tdee)} kcal`;
+
+        // Fortschrittsring
+        const remaining = targets.target - eaten;
+        const ringCircle = document.getElementById('ring-progress');
+        const circumference = 314.16;
+        const ratio = Math.min(1, Math.max(0, eaten / Math.max(1, targets.target)));
+        ringCircle.style.strokeDashoffset = String(circumference * (1 - ratio));
+
+        if (remaining >= 0) {
+          ringCircle.style.stroke = '#10b981';
+          document.getElementById('ring-remaining').textContent = fmtNum(remaining);
+          document.getElementById('ring-remaining').style.color = '#f8fafc';
+          document.getElementById('ring-sublabel').textContent = 'Verbleibend';
+        } else {
+          ringCircle.style.stroke = '#ef4444';
+          document.getElementById('ring-remaining').textContent = `+${fmtNum(Math.abs(remaining))}`;
+          document.getElementById('ring-remaining').style.color = '#f87171';
+          document.getElementById('ring-sublabel').textContent = 'Über Ziel';
+        }
+
+        // Echtes Defizit gegenüber TDEE
+        const realDeficit = targets.tdee - eaten;
+        const defBox = document.getElementById('deficit-box');
+        const defTitle = document.getElementById('deficit-box-title');
+        const defSub = document.getElementById('deficit-box-sub');
+        const defNum = document.getElementById('stat-active-deficit');
+
+        if (realDeficit >= 0) {
+          defBox.classList.remove('surplus');
+          defTitle.textContent = 'Echtes Tagesdefizit (vs. TDEE)';
+          const weeklyKg = ((realDeficit * 7) / 7700).toFixed(2).replace('.', ',');
+          defSub.textContent = `Wochen-Prognose: ~${weeklyKg} kg Abnahme`;
+          defNum.textContent = `-${fmtNum(realDeficit)} kcal`;
+        } else {
+          defBox.classList.add('surplus');
+          defTitle.textContent = 'Kalorienüberschuss (über TDEE)';
+          defSub.textContent = 'Über Gesamtumsatz – kein Defizit heute';
+          defNum.textContent = `+${fmtNum(Math.abs(realDeficit))} kcal`;
+        }
+
+        // Makro-Fortschritt
+        const pPct = Math.min(100, Math.round((sumP / Math.max(1, targets.proteinGoal)) * 100));
+        const cPct = Math.min(100, Math.round((sumC / Math.max(1, targets.carbsGoal)) * 100));
+        const fPct = Math.min(100, Math.round((sumF / Math.max(1, targets.fatGoal)) * 100));
+
+        document.getElementById('macro-p-val').textContent = `${Math.round(sumP)} / ${targets.proteinGoal} g`;
+        document.getElementById('macro-p-pct').textContent = `${pPct}%`;
+        document.getElementById('bar-p').style.width = `${pPct}%`;
+
+        document.getElementById('macro-c-val').textContent = `${Math.round(sumC)} / ${targets.carbsGoal} g`;
+        document.getElementById('macro-c-pct').textContent = `${cPct}%`;
+        document.getElementById('bar-c').style.width = `${cPct}%`;
+
+        document.getElementById('macro-f-val').textContent = `${Math.round(sumF)} / ${targets.fatGoal} g`;
+        document.getElementById('macro-f-pct').textContent = `${fPct}%`;
+        document.getElementById('bar-f').style.width = `${fPct}%`;
+
+        // Einträge-Liste
+        const listEl = document.getElementById('diary-entries-list');
+        if (entries.length === 0) {
+          listEl.innerHTML = `<p class="card-desc" style="text-align:center; padding:14px 0; margin:0;">Noch keine Einträge für diesen Tag. Tippe unten auf <strong>Scannen / +</strong>.</p>`;
+          return;
+        }
+
+        listEl.innerHTML = entries
+          .map((item) => {
+            const badgeClass =
+              item.source === 'EAN' ? 'src-ean' : item.source === 'KI' ? 'src-ai' : 'src-man';
+            const badgeLabel = item.source || 'Manuell';
+            return `
+              <div class="entry-item">
+                <div class="entry-info">
+                  <p class="entry-name">
+                    <span class="src-badge ${badgeClass}">${esc(badgeLabel)}</span>${esc(item.name)}
+                  </p>
+                  <p class="entry-meta">${esc(item.meal || 'Mahlzeit')} · P: ${Math.round(item.protein || 0)}g · KH: ${Math.round(item.carbs || 0)}g · F: ${Math.round(item.fat || 0)}g</p>
+                </div>
+                <div class="entry-right">
+                  <span class="entry-kcal">${fmtNum(item.kcal)} kcal</span>
+                  <button type="button" class="btn-del" data-del-id="${esc(item.id)}" aria-label="Eintrag löschen">✕</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        listEl.querySelectorAll('.btn-del').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delId;
+            state.logs[state.selectedDate] = (state.logs[state.selectedDate] || []).filter((e) => e.id !== id);
+            saveStorage(KEYS.LOGS, state.logs);
+            renderDiary();
+            showToast('Eintrag gelöscht.');
+          });
+        });
+      }
+
+      document.getElementById('btn-prev-day').addEventListener('click', () => {
+        state.selectedDate = addDaysStr(state.selectedDate, -1);
+        renderDiary();
+      });
+
+      document.getElementById('btn-today-day').addEventListener('click', () => {
+        state.selectedDate = getTodayStr();
+        renderDiary();
+      });
+
+      document.getElementById('btn-next-day').addEventListener('click', () => {
+        state.selectedDate = addDaysStr(state.selectedDate, 1);
+        renderDiary();
+      });
+
+      document.getElementById('date-picker').addEventListener('change', (e) => {
+        if (e.target.value) {
+          state.selectedDate = e.target.value;
+          renderDiary();
+        }
+      });
+
+      function addLogEntry(entry) {
+        if (!state.logs[state.selectedDate]) {
+          state.logs[state.selectedDate] = [];
+        }
+        state.logs[state.selectedDate].push(entry);
+        saveStorage(KEYS.LOGS, state.logs);
+      }
+
+      // =====================================================================
+      // 6. SUB-TAB 1: BARCODE SCANNER & OPEN FOOD FACTS
+      // =====================================================================
+      const camBtn = document.getElementById('btn-toggle-cam');
+      const camBox = document.getElementById('camera-box');
+      const camVideo = document.getElementById('camera-video');
+      const camNotice = document.getElementById('camera-notice');
+
+      async function startCamera() {
+        camNotice.style.display = 'none';
+        if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          camNotice.style.display = 'block';
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment' },
+            audio: false,
+          });
+          state.camStream = stream;
+          camVideo.srcObject = stream;
+          await camVideo.play();
+          camBox.style.display = 'block';
+          camBtn.textContent = '⏹️ Kamera stoppen';
+
+          const detector = new window.BarcodeDetector({
+            formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'],
+          });
+
+          state.camTimer = setInterval(async () => {
+            if (!state.camStream || camVideo.readyState < 2) return;
+            try {
+              const codes = await detector.detect(camVideo);
+              if (codes && codes.length > 0 && codes[0].rawValue) {
+                const ean = codes[0].rawValue;
+                stopCamera();
+                document.getElementById('ean-input').value = ean;
+                lookupBarcode(ean);
+              }
+            } catch (e) {}
+          }, 500);
+        } catch (err) {
+          stopCamera();
+          camNotice.style.display = 'block';
+        }
+      }
+
+      function stopCamera() {
+        if (state.camTimer) {
+          clearInterval(state.camTimer);
+          state.camTimer = null;
+        }
+        if (state.camStream) {
+          state.camStream.getTracks().forEach((t) => t.stop());
+          state.camStream = null;
+        }
+        camVideo.srcObject = null;
+        camBox.style.display = 'none';
+        camBtn.textContent = '📷 Kamera-Scanner starten';
+      }
+
+      camBtn.addEventListener('click', () => {
+        if (state.camStream) {
+          stopCamera();
+        } else {
+          startCamera();
+        }
+      });
+
+      async function lookupBarcode(rawCode) {
+        const code = String(rawCode || '').replace(/\D/g, '');
+        if (!code) {
+          showToast('Bitte gültige EAN-Nummer eingeben.', true);
+          return;
+        }
+
+        const searchBtn = document.getElementById('btn-search-ean');
+        searchBtn.disabled = true;
+        searchBtn.textContent = '⏳';
+
+        try {
+          const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`);
+          if (!res.ok) throw new Error('Netzwerkfehler');
+          const data = await res.json();
+          if (data.status === 1 && data.product) {
+            const p = data.product;
+            const n = p.nutriments || {};
+            const kcal100 =
+              Number(n['energy-kcal_100g']) ||
+              (Number(n['energy_100g']) ? Math.round(Number(n['energy_100g']) / 4.184) : 0);
+
+            state.currentProduct = {
+              name: p.product_name_de || p.product_name || `Produkt (${code})`,
+              brand: p.brands || 'Open Food Facts',
+              image: p.image_front_small_url || p.image_small_url || '',
+              kcal100: Math.round(kcal100),
+              protein100: Number(n.proteins_100g) || 0,
+              carbs100: Number(n.carbohydrates_100g) || 0,
+              fat100: Number(n.fat_100g) || 0,
+            };
+            displayBarcodeProduct();
+            return;
+          }
+          throw new Error('Nicht gefunden');
+        } catch (err) {
+          if (SAMPLE_PRODUCTS[code]) {
+            state.currentProduct = { ...SAMPLE_PRODUCTS[code] };
+            displayBarcodeProduct();
+            showToast('Offline-Beispielprodukt geladen.');
+          } else {
+            showToast('Produkt nicht in Datenbank gefunden. Bitte manuell eintragen.', true);
+          }
+        } finally {
+          searchBtn.disabled = false;
+          searchBtn.textContent = 'Suchen';
+        }
+      }
+
+      function displayBarcodeProduct() {
+        const p = state.currentProduct;
+        if (!p) return;
+
+        const imgEl = document.getElementById('bc-img');
+        if (p.image) {
+          imgEl.src = p.image;
+          imgEl.style.display = 'block';
+          imgEl.onerror = () => {
+            imgEl.style.display = 'none';
+          };
+        } else {
+          imgEl.style.display = 'none';
+        }
+
+        document.getElementById('bc-brand').textContent = p.brand;
+        document.getElementById('bc-name').textContent = p.name;
+        document.getElementById('bc-per100').textContent =
+          `Pro 100g: ${p.kcal100} kcal · P ${p.protein100.toFixed(1)}g · KH ${p.carbs100.toFixed(1)}g · F ${p.fat100.toFixed(1)}g`;
+        document.getElementById('bc-grams').value = 100;
+        recalcBarcodeMacros();
+        document.getElementById('barcode-result-card').style.display = 'block';
+      }
+
+      function recalcBarcodeMacros() {
+        const p = state.currentProduct;
+        if (!p) return;
+        const g = Math.max(0, Number(document.getElementById('bc-grams').value) || 0);
+        const f = g / 100;
+        document.getElementById('bc-calc-kcal').textContent = `${Math.round(p.kcal100 * f)} kcal`;
+        document.getElementById('bc-calc-p').textContent = `${(p.protein100 * f).toFixed(1)} g`;
+        document.getElementById('bc-calc-c').textContent = `${(p.carbs100 * f).toFixed(1)} g`;
+        document.getElementById('bc-calc-f').textContent = `${(p.fat100 * f).toFixed(1)} g`;
+      }
+
+      document.getElementById('btn-search-ean').addEventListener('click', () => {
+        lookupBarcode(document.getElementById('ean-input').value);
+      });
+
+      document.querySelectorAll('.ean-sample').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ean = btn.dataset.ean;
+          document.getElementById('ean-input').value = ean;
+          lookupBarcode(ean);
+        });
+      });
+
+      document.getElementById('bc-grams').addEventListener('input', recalcBarcodeMacros);
+
+      document.getElementById('btn-add-barcode').addEventListener('click', () => {
+        const p = state.currentProduct;
+        if (!p) return;
+        const g = Math.max(1, Number(document.getElementById('bc-grams').value) || 100);
+        const f = g / 100;
+        const meal = document.getElementById('bc-meal').value;
+
+        addLogEntry({
+          id: 'log-' + Date.now(),
+          name: `${p.name} (${g}g)`,
+          meal,
+          kcal: Math.round(p.kcal100 * f),
+          protein: Number((p.protein100 * f).toFixed(1)),
+          carbs: Number((p.carbs100 * f).toFixed(1)),
+          fat: Number((p.fat100 * f).toFixed(1)),
+          source: 'EAN',
+        });
+
+        document.getElementById('barcode-result-card').style.display = 'none';
+        showToast(`${p.name} hinzugefügt!`);
+        switchTab('diary');
+      });
+
+      document.getElementById('btn-fav-barcode').addEventListener('click', () => {
+        const p = state.currentProduct;
+        if (!p) return;
+        const g = Math.max(1, Number(document.getElementById('bc-grams').value) || 100);
+        const f = g / 100;
+
+        state.favorites.unshift({
+          id: 'fav-' + Date.now(),
+          name: `${p.name} (${g}g)`,
+          kcal: Math.round(p.kcal100 * f),
+          protein: Number((p.protein100 * f).toFixed(1)),
+          carbs: Number((p.carbs100 * f).toFixed(1)),
+          fat: Number((p.fat100 * f).toFixed(1)),
+        });
+        saveStorage(KEYS.FAVS, state.favorites);
+        showToast(`${p.name} (${g}g) als Favorit gespeichert!`);
+      });
+
+      // =====================================================================
+      // 7. SUB-TAB 2: KI-SPRACHE (GEMINI API + PUSH-TO-TALK + REGEL-PARSER)
+      // =====================================================================
+      const micBtn = document.getElementById('btn-mic-toggle');
+      const voiceTextarea = document.getElementById('voice-text');
+      const apiKeyInput = document.getElementById('gemini-api-key-input');
+      const aiModeBadge = document.getElementById('ai-mode-badge');
+      const apiKeyFeedback = document.getElementById('api-key-feedback');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      function syncApiKeyUi() {
+        const hasKey = Boolean(state.geminiApiKey && state.geminiApiKey.trim().length > 0);
+        if (apiKeyInput.value !== state.geminiApiKey) {
+          apiKeyInput.value = state.geminiApiKey || '';
+        }
+        if (hasKey) {
+          aiModeBadge.textContent = 'Gemini KI aktiv';
+          aiModeBadge.className = 'status-tag status-ai';
+          apiKeyFeedback.textContent = 'Gemini-API-Key ist lokal gespeichert. Deine Schätzungen nutzen Gemini 2.5 Flash mit Defizit-Puffer.';
+        } else {
+          aiModeBadge.textContent = 'Lokal aktiv';
+          aiModeBadge.className = 'status-tag status-local';
+          apiKeyFeedback.textContent = 'Ohne API-Key wird der integrierte deutsche Regel-Parser (+15% Puffer) verwendet.';
+        }
+      }
+
+      document.getElementById('btn-save-api-key').addEventListener('click', () => {
+        const cleaned = (apiKeyInput.value || '').trim();
+        state.geminiApiKey = cleaned;
+        saveStorage(KEYS.GEMINI_KEY, cleaned);
+        syncApiKeyUi();
+        showToast(cleaned ? 'Gemini-API-Key lokal gespeichert!' : 'Kein Key eingegeben – lokaler Modus aktiv.');
+      });
+
+      document.getElementById('btn-clear-api-key').addEventListener('click', () => {
+        state.geminiApiKey = '';
+        apiKeyInput.value = '';
+        saveStorage(KEYS.GEMINI_KEY, '');
+        syncApiKeyUi();
+        showToast('Gemini-API-Key gelöscht.');
+      });
+
+      document.getElementById('btn-test-api-key').addEventListener('click', async () => {
+        const keyToTest = (apiKeyInput.value || state.geminiApiKey || '').trim();
+        if (!keyToTest) {
+          showToast('Bitte zuerst einen Gemini-API-Key eingeben.', true);
+          return;
+        }
+        const testBtn = document.getElementById('btn-test-api-key');
+        testBtn.disabled = true;
+        testBtn.textContent = '⏳ Teste...';
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keyToTest)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: 'Antworte exakt mit: OK' }] }],
+            }),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (!reply) throw new Error('Leere Antwort');
+
+          state.geminiApiKey = keyToTest;
+          saveStorage(KEYS.GEMINI_KEY, keyToTest);
+          syncApiKeyUi();
+          showToast('Verbindung erfolgreich! Gemini-API-Key gespeichert.');
+        } catch (err) {
+          showToast('API-Key-Test fehlgeschlagen. Bitte Key oder Kontingent prüfen.', true);
+        } finally {
+          testBtn.disabled = false;
+          testBtn.textContent = '🧪 Testen';
+        }
+      });
+
+      // Push-to-Talk Spracherkennung
+      if (SpeechRec) {
+        const rec = new SpeechRec();
+        rec.lang = 'de-DE';
+        rec.continuous = true;
+        rec.interimResults = true;
+        state.recognition = rec;
+
+        let baseTextBeforeHold = '';
+        let finalSessionText = '';
+
+        rec.onstart = () => {
+          state.isRecording = true;
+          finalSessionText = '';
+          micBtn.textContent = '🔴 Aufnahme läuft... (zum Stoppen loslassen)';
+          micBtn.classList.add('btn-recording');
+        };
+
+        rec.onresult = (event) => {
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const piece = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalSessionText += piece + ' ';
+            } else {
+              interim += piece;
+            }
+          }
+          const combined = (finalSessionText + interim).trim();
+          const prefix = baseTextBeforeHold ? baseTextBeforeHold + ' ' : '';
+          voiceTextarea.value = (prefix + combined).trim();
+        };
+
+        rec.onerror = (ev) => {
+          const code = ev && ev.error ? ev.error : 'unknown';
+          stopSpeech();
+          if (code !== 'aborted' && code !== 'no-speech') {
+            showToast(`Spracherkennung (${code}) – bitte Text direkt eingeben.`, true);
+          }
+        };
+
+        rec.onend = () => {
+          if (state.isRecording) {
+            baseTextBeforeHold = voiceTextarea.value.trim();
+            finalSessionText = '';
+            try {
+              rec.start();
+              return;
+            } catch (e) {}
+          }
+          stopSpeech();
+        };
+
+        function beginHold(e) {
+          if (e && e.cancelable) e.preventDefault();
+          if (state.isRecording) return;
+          baseTextBeforeHold = voiceTextarea.value.trim();
+          finalSessionText = '';
+          state.isRecording = true;
+          micBtn.textContent = '🔴 Aufnahme läuft... (zum Stoppen loslassen)';
+          micBtn.classList.add('btn-recording');
+          try {
+            rec.start();
+          } catch (err) {
+            stopSpeech();
+            showToast('Mikrofon konnte nicht gestartet werden.', true);
+          }
+        }
+
+        function endHold(e) {
+          if (e && e.cancelable) e.preventDefault();
+          if (!state.isRecording) return;
+          state.isRecording = false;
+          try {
+            rec.stop();
+          } catch (err) {}
+          micBtn.textContent = '🎙️ Gedrückt halten zum Sprechen';
+          micBtn.classList.remove('btn-recording');
+        }
+
+        micBtn.addEventListener('pointerdown', beginHold);
+        micBtn.addEventListener('pointerup', endHold);
+        micBtn.addEventListener('pointercancel', endHold);
+        micBtn.addEventListener('pointerleave', (e) => {
+          if (state.isRecording) endHold(e);
+        });
+      } else {
+        micBtn.textContent = '🎙️ Spracherkennung nicht unterstützt (bitte Text eingeben)';
+        micBtn.style.opacity = '0.65';
+      }
+
+      function stopSpeech() {
+        state.isRecording = false;
+        if (state.recognition) {
+          try {
+            state.recognition.stop();
+          } catch (e) {}
+        }
+        if (SpeechRec) {
+          micBtn.textContent = '🎙️ Gedrückt halten zum Sprechen';
+        }
+        micBtn.classList.remove('btn-recording');
+      }
+
+      document.querySelectorAll('.voice-sample').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          voiceTextarea.value = btn.dataset.text;
+        });
+      });
+
+      // Deutsche Mengenzahlen erkennen
+      function extractGermanQty(segment) {
+        const numMatch = segment.match(/\b(\d+(?:[.,]\d+)?)\b/);
+        if (numMatch) {
+          const val = parseFloat(numMatch[1].replace(',', '.'));
+          if (!isNaN(val) && val > 0) return val;
+        }
+        const words = {
+          ein: 1, eine: 1, einen: 1, einem: 1, einer: 1, eins: 1,
+          zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10,
+        };
+        const tokens = segment.toLowerCase().split(/[^a-zäöüß0-9]+/);
+        for (const t of tokens) {
+          if (words[t] !== undefined) return words[t];
+        }
+        return null;
+      }
+
+      // Lokaler deutscher Regel-Parser (+15% Defizit-Puffer, ohne Rührei-Fehlzuordnung)
+      function localRuleParser(text) {
+        const parts = text
+          .split(/\b(?:und|dazu|sowie|plus|mit einer|mit einem|mit zwei|mit drei|mit)\b|,|;|\n/i)
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        const segments = parts.length > 0 ? parts : [text.trim()];
+        const isLarge = /\b(groß|große|großer|großes|viel|ordentlich|doppelt|riesig)\b/i.test(text);
+        const mult = isLarge ? 1.25 : 1.0;
+
+        const rules = [
+          {
+            match: /\b(gekocht\w*\s+ei\w*|ei\w*\s+gekocht\w*|hartgekocht\w*|weichgekocht\w*|frühstücksei\w*)\b/i,
+            label: (q) => `${q === 1 ? '1 gekochtes Ei' : `${q} gekochte Eier`}`,
+            kcal: 86,
+            p: 6.3,
+            c: 0.5,
+            f: 6.0,
+            defaultQty: 1,
+            reason: 'Gekochtes Ei (+15% Defizit-Puffer)',
+          },
+          {
+            match: /\b(spiegelei\w*)\b/i,
+            label: (q) => `${q === 1 ? '1 Spiegelei' : `${q} Spiegeleier`} (in Fett gebraten)`,
+            kcal: 120,
+            p: 6.5,
+            c: 0.6,
+            f: 9.8,
+            defaultQty: 1,
+            reason: 'Inkl. Bratfett & +15% Defizit-Puffer',
+          },
+          {
+            match: /\b(rührei\w*)\b/i,
+            label: (q) => `Rührei (${q} ${q === 1 ? 'Ei' : 'Eier'})`,
+            kcal: 130,
+            p: 7.0,
+            c: 0.8,
+            f: 10.8,
+            defaultQty: 2,
+            reason: 'Inkl. Bratbutter/Öl & +15% Puffer',
+          },
+          {
+            match: /\b(ei|eier)\b/i,
+            label: (q) => `${q === 1 ? '1 Ei' : `${q} Eier`}`,
+            kcal: 90,
+            p: 6.5,
+            c: 0.6,
+            f: 6.4,
+            defaultQty: 1,
+            reason: 'Ei konservativ (+15% Puffer)',
+          },
+          {
+            match: /\b(vollkornbrot|graubrot|schwarzbrot|toast|brot|brötchen)\b/i,
+            label: (q) => `Brot / Brötchen (${q} ${q === 1 ? 'Scheibe/Stück' : 'Scheiben/Stück'})`,
+            kcal: 145,
+            p: 4.5,
+            c: 27.0,
+            f: 1.5,
+            defaultQty: 1,
+            reason: 'Großzügige Scheibe (+15% Puffer)',
+          },
+          {
+            match: /\b(butter|margarine)\b/i,
+            label: () => 'Butter / Streichfett',
+            kcal: 95,
+            p: 0.1,
+            c: 0.1,
+            f: 10.5,
+            defaultQty: 1,
+            reason: 'Streichfett großzügig (+15% Puffer)',
+          },
+          {
+            match: /\b(käse|gouda|frischkäse)\b/i,
+            label: (q) => `Käse / Aufstrich (${q} Portion)`,
+            kcal: 135,
+            p: 8.0,
+            c: 0.8,
+            f: 11.0,
+            defaultQty: 1,
+            reason: 'Käse inkl. +15% Defizit-Puffer',
+          },
+          {
+            match: /\b(spaghetti|nudeln|pasta|penne)\b/i,
+            label: (q) => `Nudeln / Pasta (${q} Portion)`,
+            kcal: 340,
+            p: 11.0,
+            c: 65.0,
+            f: 2.5,
+            defaultQty: 1,
+            reason: 'Gekochte Portion (+15% Puffer)',
+          },
+          {
+            match: /\b(bolognese|gulasch|sauce|soße)\b/i,
+            label: () => 'Herzhafte Fleisch-/Tomatensauce (inkl. Öl)',
+            kcal: 360,
+            p: 22.0,
+            c: 14.0,
+            f: 23.0,
+            defaultQty: 1,
+            reason: 'Inkl. Bratöl & +15% Defizit-Puffer',
+          },
+          {
+            match: /\b(reis)\b/i,
+            label: (q) => `Gekochter Reis (${q} Portion)`,
+            kcal: 295,
+            p: 6.0,
+            c: 63.0,
+            f: 1.2,
+            defaultQty: 1,
+            reason: 'Gekochte Portion (+15% Puffer)',
+          },
+          {
+            match: /\b(hähnchen\w*|huhn|puten\w*|fleisch|steak|schnitzel)\b/i,
+            label: (q) => `Fleisch / Geflügel (${q} Portion)`,
+            kcal: 270,
+            p: 35.0,
+            c: 2.0,
+            f: 12.5,
+            defaultQty: 1,
+            reason: 'Inkl. Bratfett & +15% Puffer',
+          },
+          {
+            match: /\b(gemüse|salat|brokkoli)\b/i,
+            label: () => 'Gemüse / Salat (inkl. Dressing/Öl)',
+            kcal: 115,
+            p: 3.0,
+            c: 10.0,
+            f: 6.5,
+            defaultQty: 1,
+            reason: 'Inkl. Öl/Dressing (+15% Puffer)',
+          },
+          {
+            match: /\b(cappuccino|latte|milchkaffee)\b/i,
+            label: (q) => `Cappuccino / Milchkaffee (${q})`,
+            kcal: 115,
+            p: 5.0,
+            c: 8.5,
+            f: 6.0,
+            defaultQty: 1,
+            reason: 'Mit Milch & +15% Puffer',
+          },
+          {
+            match: /\b(kaffee|espresso)\b/i,
+            label: (q) => `Kaffee (${q})`,
+            kcal: 25,
+            p: 0.8,
+            c: 1.5,
+            f: 1.2,
+            defaultQty: 1,
+            reason: 'Konservativ inkl. kleinem Schuss Milch',
+          },
+        ];
+
+        const items = [];
+        const matched = new Set();
+
+        segments.forEach((seg, idx) => {
+          for (const rule of rules) {
+            if (rule.match.test(seg)) {
+              const qty = extractGermanQty(seg) ?? rule.defaultQty;
+              const factor = qty * mult;
+              items.push({
+                selected: true,
+                name: rule.label(qty),
+                kcal: Math.round(rule.kcal * factor),
+                protein: Number((rule.p * factor).toFixed(1)),
+                carbs: Number((rule.c * factor).toFixed(1)),
+                fat: Number((rule.f * factor).toFixed(1)),
+                reason: rule.reason,
+              });
+              matched.add(idx);
+              break;
+            }
+          }
+        });
+
+        segments.forEach((seg, idx) => {
+          if (!matched.has(idx) && seg.length > 1) {
+            const qty = extractGermanQty(seg) ?? 1;
+            const factor = qty * mult;
+            items.push({
+              selected: true,
+              name: seg.slice(0, 55),
+              kcal: Math.round(230 * factor),
+              protein: Number((10 * factor).toFixed(1)),
+              carbs: Number((25 * factor).toFixed(1)),
+              fat: Number((9.5 * factor).toFixed(1)),
+              reason: 'Regel-Schätzung inkl. +15% Defizit-Puffer',
+            });
+          }
+        });
+
+        if (items.length === 0) {
+          items.push({
+            selected: true,
+            name: text.trim().slice(0, 55),
+            kcal: Math.round(250 * mult),
+            protein: Number((11 * mult).toFixed(1)),
+            carbs: Number((27 * mult).toFixed(1)),
+            fat: Number((10 * mult).toFixed(1)),
+            reason: 'Regel-Schätzung inkl. +15% Defizit-Puffer',
+          });
+        }
+
+        return { items, usedGemini: false };
+      }
+
+      async function estimateMeal(description) {
+        const apiKey = (apiKeyInput.value || state.geminiApiKey || '').trim();
+        if (!apiKey) {
+          return localRuleParser(description);
+        }
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const systemInstruction =
+          'Du bist ein präziser, konservativer Ernährungs-Assistent für Menschen im Kaloriendefizit. ' +
+          '1. Übernimm EXAKT die genannten Lebensmittel und Mengen aus dem deutschen Text (z. B. "zwei gekochte Eier" bleibt exakt als gekochte Eier erhalten und wird NIEMALS zu Rührei oder anderen Zubereitungen umgedeutet). ' +
+          '2. Zerlege zusammengesetzte Mahlzeiten in einzelne Bestandteile. ' +
+          '3. Rechne einen konservativen Kalorienpuffer von +15% bis +20% (inkl. versteckter Fette, Saucen und Portionsgrößen) ein, damit der Nutzer sicher im Defizit bleibt. ' +
+          '4. Antworte ausschließlich als valides JSON-Array mit Objekten: ' +
+          '[{"name": string, "kcal": number, "protein": number, "carbs": number, "fat": number, "reason": string}].';
+
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `Mahlzeit: "${description}"` }] }],
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              generationConfig: {
+                responseMimeType: 'application/json',
+              },
+            }),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!raw) throw new Error('Leere KI-Antwort');
+
+          const cleaned = raw.replace(/^```json\s*|\s*```$/g, '').trim();
+          const parsed = JSON.parse(cleaned);
+          if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Ungültiges Array');
+
+          return {
+            usedGemini: true,
+            items: parsed.map((it) => ({
+              selected: true,
+              name: String(it.name || 'Lebensmittel'),
+              kcal: Math.max(0, Math.round(Number(it.kcal) || 0)),
+              protein: Number((Number(it.protein) || 0).toFixed(1)),
+              carbs: Number((Number(it.carbs) || 0).toFixed(1)),
+              fat: Number((Number(it.fat) || 0).toFixed(1)),
+              reason: String(it.reason || 'Gemini-KI inkl. +15–20% Defizit-Puffer'),
+            })),
+          };
+        } catch (err) {
+          showToast('Gemini-API nicht erreichbar – nutze lokalen Regel-Parser.', true);
+          return localRuleParser(description);
+        }
+      }
+
+      document.getElementById('btn-estimate-ai').addEventListener('click', async () => {
+        stopSpeech();
+        const desc = voiceTextarea.value.trim();
+        if (!desc) {
+          showToast('Bitte beschreibe zuerst deine Mahlzeit.', true);
+          return;
+        }
+
+        const btn = document.getElementById('btn-estimate-ai');
+        btn.disabled = true;
+        btn.textContent = '⏳ Berechne...';
+
+        const outcome = await estimateMeal(desc);
+        state.aiItems = outcome.items;
+
+        btn.disabled = false;
+        btn.textContent = '✨ Schätzung berechnen';
+
+        document.getElementById('ai-source-caption').textContent = outcome.usedGemini
+          ? 'Gemini 2.5 Flash (+15–20% Defizit-Puffer)'
+          : 'Lokaler Regel-Parser (+15% Defizit-Puffer)';
+
+        renderAiItems();
+        document.getElementById('ai-results-card').style.display = 'block';
+      });
+
+      function renderAiItems() {
+        const container = document.getElementById('ai-items-container');
+        container.innerHTML = state.aiItems
+          .map(
+            (item, idx) => `
+            <div class="ai-item">
+              <div class="ai-item-top">
+                <input type="checkbox" class="ai-chk" data-idx="${idx}" ${item.selected ? 'checked' : ''} />
+                <div class="ai-item-body">
+                  <p class="entry-name" style="margin:0 0 2px 0;">${esc(item.name)}</p>
+                  <p class="entry-meta" style="color:#6ee7b7; margin:0 0 4px 0;">${esc(item.reason)}</p>
+                  <p class="entry-meta" style="margin:0;">P: ${item.protein}g · KH: ${item.carbs}g · F: ${item.fat}g</p>
+                </div>
+                <div class="ai-item-kcal-wrap">
+                  <label style="font-size:10px; text-align:right; margin-bottom:2px;">kcal</label>
+                  <input type="number" class="ai-kcal-inp" data-idx="${idx}" min="0" value="${item.kcal}" />
+                </div>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+
+        container.querySelectorAll('.ai-chk').forEach((chk) => {
+          chk.addEventListener('change', (e) => {
+            state.aiItems[Number(e.target.dataset.idx)].selected = e.target.checked;
+            updateAiTotal();
+          });
+        });
+
+        container.querySelectorAll('.ai-kcal-inp').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            state.aiItems[Number(e.target.dataset.idx)].kcal = Math.max(0, Math.round(Number(e.target.value) || 0));
+            updateAiTotal();
+          });
+        });
+
+        updateAiTotal();
+      }
+
+      function updateAiTotal() {
+        const total = state.aiItems
+          .filter((i) => i.selected)
+          .reduce((acc, i) => acc + (Number(i.kcal) || 0), 0);
+        document.getElementById('ai-total-kcal').textContent = `${fmtNum(total)} kcal`;
+      }
+
+      document.getElementById('btn-add-ai-items').addEventListener('click', () => {
+        const chosen = state.aiItems.filter((i) => i.selected);
+        if (chosen.length === 0) {
+          showToast('Bitte mindestens einen Posten auswählen.', true);
+          return;
+        }
+        const meal = document.getElementById('voice-meal').value;
+        chosen.forEach((item, i) => {
+          addLogEntry({
+            id: 'log-' + Date.now() + '-' + i,
+            name: item.name,
+            meal,
+            kcal: item.kcal,
+            protein: item.protein,
+            carbs: item.carbs,
+            fat: item.fat,
+            source: 'KI',
+          });
+        });
+
+        document.getElementById('ai-results-card').style.display = 'none';
+        voiceTextarea.value = '';
+        state.aiItems = [];
+        showToast(`${chosen.length} KI-Posten ins Tagebuch übernommen!`);
+        switchTab('diary');
+      });
+
+      // =====================================================================
+      // 8. SUB-TAB 3: MANUELLE EINGABE
+      // =====================================================================
+      document.getElementById('btn-save-manual').addEventListener('click', () => {
+        const name = document.getElementById('man-name').value.trim();
+        const kcalRaw = document.getElementById('man-kcal').value;
+        const meal = document.getElementById('man-meal').value;
+        const protein = Math.max(0, Number(document.getElementById('man-p').value) || 0);
+        const carbs = Math.max(0, Number(document.getElementById('man-c').value) || 0);
+        const fat = Math.max(0, Number(document.getElementById('man-f').value) || 0);
+        const saveFav = document.getElementById('man-save-fav').checked;
+
+        if (!name) {
+          showToast('Bitte einen Namen eingeben.', true);
+          return;
+        }
+        if (kcalRaw === '' || Number(kcalRaw) < 0) {
+          showToast('Bitte gültige Kalorien eingeben.', true);
+          return;
+        }
+
+        const kcal = Math.round(Number(kcalRaw));
+        addLogEntry({
+          id: 'log-' + Date.now(),
+          name,
+          meal,
+          kcal,
+          protein,
+          carbs,
+          fat,
+          source: 'Manuell',
+        });
+
+        if (saveFav) {
+          state.favorites.unshift({
+            id: 'fav-' + Date.now(),
+            name,
+            kcal,
+            protein,
+            carbs,
+            fat,
+          });
+          saveStorage(KEYS.FAVS, state.favorites);
+        }
+
+        document.getElementById('man-name').value = '';
+        document.getElementById('man-kcal').value = '';
+        document.getElementById('man-p').value = '';
+        document.getElementById('man-c').value = '';
+        document.getElementById('man-f').value = '';
+        document.getElementById('man-save-fav').checked = false;
+
+        showToast(`${name} (${kcal} kcal) gespeichert!`);
+        switchTab('diary');
+      });
+
+      // =====================================================================
+      // 9. TAB 3: FAVORITEN
+      // =====================================================================
+      function renderFavorites() {
+        const container = document.getElementById('favorites-container');
+        if (state.favorites.length === 0) {
+          container.innerHTML = `<p class="card-desc" style="text-align:center; padding:16px 0; margin:0;">Noch keine Favoriten gespeichert.</p>`;
+          return;
+        }
+
+        container.innerHTML = state.favorites
+          .map(
+            (fav) => `
+            <div class="entry-item">
+              <div class="entry-info">
+                <p class="entry-name">${esc(fav.name)}</p>
+                <p class="entry-meta">${fmtNum(fav.kcal)} kcal · P: ${Math.round(fav.protein || 0)}g · KH: ${Math.round(fav.carbs || 0)}g · F: ${Math.round(fav.fat || 0)}g</p>
+              </div>
+              <div class="entry-right">
+                <button type="button" class="chip fav-add-btn" data-fav-id="${esc(fav.id)}" style="background:#10b981; color:#052e16; border:none; font-weight:800;">+ Übernehmen</button>
+                <button type="button" class="btn-del fav-del-btn" data-fav-id="${esc(fav.id)}" aria-label="Favorit löschen">✕</button>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+
+        container.querySelectorAll('.fav-add-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const fav = state.favorites.find((f) => f.id === btn.dataset.favId);
+            if (!fav) return;
+            const meal = document.getElementById('fav-meal-select').value;
+            addLogEntry({
+              id: 'log-' + Date.now(),
+              name: fav.name,
+              meal,
+              kcal: fav.kcal,
+              protein: fav.protein || 0,
+              carbs: fav.carbs || 0,
+              fat: fav.fat || 0,
+              source: 'Manuell',
+            });
+            showToast(`${fav.name} zu ${meal} hinzugefügt!`);
+            switchTab('diary');
+          });
+        });
+
+        container.querySelectorAll('.fav-del-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.favorites = state.favorites.filter((f) => f.id !== btn.dataset.favId);
+            saveStorage(KEYS.FAVS, state.favorites);
+            renderFavorites();
+            showToast('Favorit gelöscht.');
+          });
+        });
+      }
+
+      // =====================================================================
+      // 10. TAB 4: BEDARF & JSON BACKUP
+      // =====================================================================
+      function fillProfileForm() {
+        document.getElementById('prof-gender').value = state.profile.gender;
+        document.getElementById('prof-age').value = state.profile.age;
+        document.getElementById('prof-height').value = state.profile.height;
+        document.getElementById('prof-weight').value = state.profile.weight;
+        document.getElementById('prof-activity').value = String(state.profile.activity);
+        document.getElementById('prof-deficit').value = state.profile.deficit;
+        previewProfileCalc();
+      }
+
+      function readProfileForm() {
+        return {
+          gender: document.getElementById('prof-gender').value,
+          age: Number(document.getElementById('prof-age').value) || 30,
+          height: Number(document.getElementById('prof-height').value) || 178,
+          weight: Number(document.getElementById('prof-weight').value) || 82,
+          activity: Number(document.getElementById('prof-activity').value) || 1.55,
+          deficit: Math.max(0, Number(document.getElementById('prof-deficit').value) || 0),
+        };
+      }
+
+      function previewProfileCalc() {
+        const res = getCalorieTargets(readProfileForm());
+        document.getElementById('calc-bmr').textContent = `${fmtNum(res.bmr)} kcal`;
+        document.getElementById('calc-tdee').textContent = `${fmtNum(res.tdee)} kcal`;
+        document.getElementById('calc-target').textContent = `${fmtNum(res.target)} kcal`;
+      }
+
+      ['prof-gender', 'prof-age', 'prof-height', 'prof-weight', 'prof-activity', 'prof-deficit'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', previewProfileCalc);
+      });
+
+      document.querySelectorAll('.def-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('prof-deficit').value = btn.dataset.def;
+          previewProfileCalc();
+        });
+      });
+
+      document.getElementById('btn-save-profile').addEventListener('click', () => {
+        state.profile = readProfileForm();
+        saveStorage(KEYS.PROFILE, state.profile);
+        showToast('Profil & Tagesziel gespeichert!');
+        switchTab('diary');
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const backup = {
+          app: 'DefizitPal',
+          exportedAt: new Date().toISOString(),
+          profile: state.profile,
+          logs: state.logs,
+          favorites: state.favorites,
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `defizitpal-backup-${getTodayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON-Backup heruntergeladen!');
+      });
+
+      document.getElementById('btn-import-trigger').addEventListener('click', () => {
+        document.getElementById('import-json-file').click();
+      });
+
+      document.getElementById('import-json-file').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed.profile) state.profile = parsed.profile;
+            if (parsed.logs) state.logs = parsed.logs;
+            if (parsed.favorites) state.favorites = parsed.favorites;
+
+            saveStorage(KEYS.PROFILE, state.profile);
+            saveStorage(KEYS.LOGS, state.logs);
+            saveStorage(KEYS.FAVS, state.favorites);
+
+            fillProfileForm();
+            renderDiary();
+            showToast('Backup erfolgreich importiert!');
+          } catch (err) {
+            showToast('Ungültige JSON-Backup-Datei.', true);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // =====================================================================
+      // 11. INITIALISIERUNG
+      // =====================================================================
+      syncApiKeyUi();
+      fillProfileForm();
+      renderDiary();
+    })();
+  </script>
+</body>
+</html>
